@@ -1,0 +1,2785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AAW Engineering Solution — Business Management Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .nav-item.active { background: linear-gradient(90deg, rgba(37,99,235,0.22) 0%, rgba(37,99,235,0.04) 100%); border-left: 3px solid #3b82f6; color: #ffffff; }
+    .subnav-item.active { color: #60a5fa; background-color: rgba(30, 41, 59, 0.9); font-weight: 600; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+  </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="w-72 bg-slate-900 text-slate-300 flex flex-col shrink-0 select-none border-r border-slate-800">
+    <div class="px-5 py-5 border-b border-slate-800 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-blue-600/30">A</div>
+      <div>
+        <div class="text-white font-bold tracking-wide text-sm leading-tight">AAW ENG. SOLUTION</div>
+        <div class="text-[11px] text-slate-400">SH Bungamanis Enterprise</div>
+      </div>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto py-4 px-3 space-y-1.5 text-sm">
+      <button onclick="navigate('dashboard')" id="nav-dashboard" class="nav-item active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left font-medium hover:bg-slate-800/70 transition">
+        <i class="fa-solid fa-chart-pie w-5 text-center text-blue-400"></i>
+        <span>Dashboard</span>
+      </button>
+
+      <!-- MATERIAL GROUP -->
+      <div class="pt-2">
+        <button onclick="toggleGroup('group-material')" class="w-full flex items-center justify-between px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-white transition">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-boxes-stacked text-amber-400 w-4 text-center"></i>Material</span>
+          <i id="chevron-group-material" class="fa-solid fa-chevron-down text-[10px] transition-transform"></i>
+        </button>
+        <div id="group-material" class="mt-1 space-y-1 pl-3 border-l border-slate-800 ml-5">
+          <button onclick="navigate('material-update')" id="nav-material-update" class="subnav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-slate-300 hover:bg-slate-800/60 transition">
+            <i class="fa-solid fa-pen-to-square w-4 text-center text-xs"></i><span>Material Update Form</span>
+          </button>
+          <button onclick="navigate('project-bom')" id="nav-project-bom" class="subnav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-slate-300 hover:bg-slate-800/60 transition">
+            <i class="fa-solid fa-folder-tree w-4 text-center text-xs"></i><span>Project BOM List</span>
+          </button>
+          <button onclick="navigate('sub-po')" id="nav-sub-po" class="subnav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-slate-300 hover:bg-slate-800/60 transition">
+            <i class="fa-solid fa-file-contract w-4 text-center text-xs text-amber-400"></i><span>Sub PO Form (AAW PO)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- RECIPE & BILLING GROUP -->
+      <div class="pt-2">
+        <button onclick="toggleGroup('group-recipe')" class="w-full flex items-center justify-between px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-slate-400 hover:text-white transition">
+          <span class="flex items-center gap-2.5"><i class="fa-solid fa-receipt text-emerald-400 w-4 text-center"></i>Recipe &amp; Billing</span>
+          <i id="chevron-group-recipe" class="fa-solid fa-chevron-down text-[10px] transition-transform"></i>
+        </button>
+        <div id="group-recipe" class="mt-1 space-y-1 pl-3 border-l border-slate-800 ml-5">
+          <button onclick="navigate('quotation')" id="nav-quotation" class="subnav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-slate-300 hover:bg-slate-800/60 transition">
+            <i class="fa-solid fa-file-invoice-dollar w-4 text-center text-xs"></i><span>Quotation Form (AAW Quo)</span>
+          </button>
+          <button onclick="navigate('invoice')" id="nav-invoice" class="subnav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-slate-300 hover:bg-slate-800/60 transition">
+            <i class="fa-solid fa-file-invoice w-4 text-center text-xs text-emerald-400"></i><span>Invoice Form (AAW Inv)</span>
+          </button>
+          <button onclick="navigate('payment-receipt')" id="nav-payment-receipt" class="subnav-item w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-slate-300 hover:bg-slate-800/60 transition">
+            <i class="fa-solid fa-money-check-dollar w-4 text-center text-xs"></i><span>Payment Receipt Flow</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <button onclick="navigate('adjustment')" id="nav-adjustment" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left font-medium hover:bg-slate-800/70 transition">
+          <i class="fa-solid fa-sliders w-5 text-center text-purple-400"></i><span>BOM / Quote Adjustment</span>
+        </button>
+      </div>
+
+      <div>
+        <button onclick="navigate('expense')" id="nav-expense" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-left font-medium hover:bg-slate-800/70 transition">
+          <i class="fa-solid fa-wallet w-5 text-center text-rose-400"></i><span>Company Expense</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Google Workspace Connection Footer -->
+    <div class="p-4 border-t border-slate-800 text-xs space-y-2">
+      <div id="sync-status-badge" class="flex items-center gap-1.5 text-amber-400 font-medium">
+        <i class="fa-solid fa-circle text-[8px]"></i> Local Mode (Set Web App URL)
+      </div>
+      <div class="flex gap-2">
+        <button onclick="openSheetModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white py-1.5 px-2 rounded text-center font-medium">
+          <i class="fa-solid fa-plug mr-1 text-emerald-400"></i>Google API
+        </button>
+        <button onclick="pullFromSheet()" class="bg-blue-600 hover:bg-blue-700 text-white py-1.5 px-2.5 rounded font-medium" title="Sync from Google Sheet">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+      </div>
+      <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+        <span>Currency: <strong class="text-white">MYR (RM)</strong></span>
+        <button onclick="resetDemoData()" class="hover:text-rose-400 underline">Reset Demo</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+    <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0">
+      <div>
+        <h1 id="page-title" class="text-lg font-bold text-slate-800">Executive Dashboard</h1>
+        <p id="page-subtitle" class="text-xs text-slate-500">SH Bungamanis Enterprise • CIMB 8605037280 • WhatsApp: 014-5271767</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="live-clock" class="hidden md:inline-block text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg mono"></span>
+        <button onclick="openSheetModal()" class="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg hover:bg-emerald-100 transition">
+          <i class="fa-brands fa-google-drive mr-1"></i> Connect Sheet &amp; Docs
+        </button>
+        <button onclick="navigate('project-bom')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm transition">
+          <i class="fa-solid fa-plus mr-1"></i> New Project BOM
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-6 space-y-6">
+
+      <!-- 1. DASHBOARD -->
+      <section id="view-dashboard" class="space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="card p-5 border-l-4 border-l-blue-600">
+            <span class="text-xs font-semibold uppercase text-slate-500">Total Projects</span>
+            <div id="kpi-total-projects" class="text-2xl font-extrabold text-slate-800 mt-1">0</div>
+          </div>
+          <div class="card p-5 border-l-4 border-l-amber-500">
+            <span class="text-xs font-semibold uppercase text-slate-500">In Progress</span>
+            <div id="kpi-in-progress" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+          </div>
+          <div class="card p-5 border-l-4 border-l-slate-400">
+            <span class="text-xs font-semibold uppercase text-slate-500">Pending</span>
+            <div id="kpi-pending" class="text-2xl font-extrabold text-slate-700 mt-1">0</div>
+          </div>
+          <div class="card p-5 border-l-4 border-l-emerald-600">
+            <span class="text-xs font-semibold uppercase text-slate-500">Done</span>
+            <div id="kpi-done" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="card p-5 bg-gradient-to-br from-emerald-600 to-teal-700 text-white">
+            <div class="text-xs uppercase opacity-85 font-semibold">Total Income</div>
+            <div id="kpi-income" class="text-3xl font-extrabold mt-2 mono">RM 0.00</div>
+          </div>
+          <div class="card p-5 bg-gradient-to-br from-rose-600 to-red-700 text-white">
+            <div class="text-xs uppercase opacity-85 font-semibold">Total Expense</div>
+            <div id="kpi-expense" class="text-3xl font-extrabold mt-2 mono">RM 0.00</div>
+          </div>
+          <div class="card p-5 bg-gradient-to-br from-slate-800 to-slate-900 text-white">
+            <div class="text-xs uppercase opacity-85 font-semibold">Total Return</div>
+            <div id="kpi-return" class="text-3xl font-extrabold mt-2 mono">RM 0.00</div>
+            <div id="kpi-margin-badge" class="text-xs text-emerald-300 mt-1 font-medium">Net margin: 0%</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="card p-5">
+            <h3 class="font-bold text-slate-800 mb-3">Year-To-Date (YTD) Graph</h3>
+            <div class="h-64"><canvas id="ytdChart"></canvas></div>
+          </div>
+          <div class="card p-5">
+            <h3 class="font-bold text-slate-800 mb-3">Yearly Graph</h3>
+            <div class="h-64"><canvas id="yearlyChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 font-bold text-slate-800">Project Folders Ledger</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b">
+                <tr>
+                  <th class="px-4 py-3">Folder Code</th>
+                  <th class="px-4 py-3">Project &amp; Owner</th>
+                  <th class="px-4 py-3">Category</th>
+                  <th class="px-4 py-3 text-right">BOM Cost</th>
+                  <th class="px-4 py-3 text-right">Quote Total</th>
+                  <th class="px-4 py-3 text-right">Paid</th>
+                  <th class="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-project-table" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2A. MATERIAL UPDATE FORM -->
+      <section id="view-material-update" class="hidden space-y-6">
+        <div class="inline-flex flex-wrap bg-white p-1 rounded-xl border border-slate-200 gap-1">
+          <button onclick="setMaterialTab('Electrical')" id="mat-tab-Electrical" class="px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white">Electrical</button>
+          <button onclick="setMaterialTab('Aircond')" id="mat-tab-Aircond" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600">Aircond</button>
+          <button onclick="setMaterialTab('Fabricate')" id="mat-tab-Fabricate" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600">Fabricate</button>
+          <button onclick="setMaterialTab('Construction')" id="mat-tab-Construction" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600">Construction</button>
+          <button onclick="setMaterialTab('Consumable')" id="mat-tab-Consumable" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600">Consumable</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="space-y-4">
+            <!-- Manual Form -->
+            <div class="card p-5 h-fit">
+              <h3 class="font-bold text-slate-800 mb-3" id="mat-form-title">Add / Update Electrical Material</h3>
+              <form id="material-form" onsubmit="saveMaterial(event)" class="space-y-3">
+                <input type="hidden" id="mat-edit-id" />
+                <input type="text" id="mat-trade" readonly value="Electrical" class="w-full px-3 py-2 bg-slate-100 border rounded-lg text-sm font-semibold" />
+                <input type="text" id="mat-name" required placeholder="Material Name *" class="w-full px-3 py-2 border rounded-lg text-sm" />
+                <div class="grid grid-cols-2 gap-2">
+                  <input type="number" step="0.01" min="0" id="mat-price" required placeholder="Price (RM) *" class="w-full px-3 py-2 border rounded-lg text-sm mono" />
+                  <input type="text" id="mat-unit" value="pcs" placeholder="Unit" class="w-full px-3 py-2 border rounded-lg text-sm" />
+                </div>
+                <input type="text" id="mat-subcat" required placeholder="Category *" class="w-full px-3 py-2 border rounded-lg text-sm" />
+                <input type="text" id="mat-supplier" required placeholder="Supplier Name *" class="w-full px-3 py-2 border rounded-lg text-sm" />
+                <div class="flex gap-2">
+                  <button type="submit" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm">Save &amp; Sync to Sheet</button>
+                  <button type="button" onclick="resetMaterialForm()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm">Clear</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- PDF Receipt Auto-Load Card -->
+            <div class="card p-5 space-y-3 border-amber-200">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-slate-800 text-sm">
+                  <i class="fa-solid fa-file-pdf text-rose-600 mr-1.5"></i>Auto-Load dari Resit PDF
+                </h3>
+                <span class="text-[11px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded font-semibold">PDF Text</span>
+              </div>
+              <p class="text-xs text-slate-500">Pilih fail resit/invoces PDF supplier untuk mengekstrak item &amp; harga ke tab <strong id="pdf-target-trade">Electrical</strong>.</p>
+              <input
+                type="file"
+                id="mat-pdf-input"
+                accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp"
+                onchange="handleReceiptFileUpload(event)"
+                class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100 border border-slate-200 rounded-lg p-1.5"
+                />
+              <div id="mat-pdf-status" class="text-xs text-slate-500"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 space-y-4">
+            <!-- PDF / Image Parsed Preview Box -->
+            <div id="mat-pdf-preview-card" class="hidden card p-5 space-y-3 border-blue-200 bg-blue-50/20">
+              <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+                <div>
+                  <h4 class="font-bold text-slate-800 text-sm">
+                    Pratonton Item Resit (<span id="pdf-parsed-count" class="mono text-blue-700">0</span> item)
+                  </h4>
+                  <p class="text-xs text-slate-500">Edit setiap bahagian (Trade, Name, Unit, Category, Supplier, Price) sebelum simpan ke Material Master.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="flex items-center gap-1 bg-white border border-slate-200 rounded-lg px-2 py-1 text-xs">
+                    <span class="text-slate-500 font-medium">All Trade:</span>
+                    <select id="pdf-bulk-trade" onchange="applyBulkTradeToDrafts(this.value)" class="bg-transparent font-semibold text-slate-800 outline-none">
+                      <option value="Electrical">Electrical</option>
+                      <option value="Aircond">Aircond</option>
+                      <option value="Fabricate">Fabricate</option>
+                      <option value="Construction">Construction</option>
+                      <option value="Consumable">Consumable</option>
+                    </select>
+                  </div>
+                  <button type="button" onclick="clearReceiptPdfPreview()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">
+                    Batal
+                  </button>
+                  <button type="button" onclick="commitReceiptPdfMaterials()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+                    <i class="fa-solid fa-plus-circle mr-1"></i> Add All to Material Master
+                  </button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto border rounded-lg bg-white">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-100 uppercase">
+                    <tr>
+                      <th class="px-2 py-2 min-w-[180px]">Material Name</th>
+                      <th class="px-2 py-2 w-32">Trade</th>
+                      <th class="px-2 py-2 w-24">Unit</th>
+                      <th class="px-2 py-2 w-32">Category</th>
+                      <th class="px-2 py-2 w-36">Supplier</th>
+                      <th class="px-2 py-2 w-28 text-right">Price (RM)</th>
+                      <th class="px-2 py-2 w-10 text-center">×</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mat-pdf-preview-body" class="divide-y"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Material Master Table -->
+            <div class="card overflow-hidden">
+              <div class="px-5 py-4 border-b flex justify-between items-center">
+                <h3 class="font-bold"><span id="mat-table-heading">Electrical</span> Materials</h3>
+                <input type="text" id="mat-search" oninput="renderMaterials()" placeholder="Search..." class="px-3 py-1.5 border rounded-lg text-xs" />
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                  <thead class="bg-slate-50 text-xs uppercase border-b">
+                    <tr>
+                      <th class="px-4 py-3">Material</th>
+                      <th class="px-4 py-3">Category</th>
+                      <th class="px-4 py-3">Supplier</th>
+                      <th class="px-4 py-3 text-right">Price</th>
+                      <th class="px-4 py-3 text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="material-table-body" class="divide-y"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2B. PROJECT BOM LIST -->
+      <section id="view-project-bom" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="card p-5 lg:col-span-7 space-y-4">
+            <h3 class="font-bold text-slate-800">Project BOM &amp; Task Costing Form</h3>
+
+            <!-- Project & Owner Details -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="text" id="bom-proj-name" placeholder="Project Name *" class="px-3 py-2 border rounded-lg text-sm" />
+              <input type="text" id="bom-owner-name" placeholder="Owner Name *" class="px-3 py-2 border rounded-lg text-sm" />
+              <input type="text" id="bom-owner-phone" placeholder="No. Tel (cth: 014-5271767)" class="px-3 py-2 border rounded-lg text-sm mono" />
+              <select id="bom-category" onchange="populateBomMaterialSelector()" class="px-3 py-2 border rounded-lg text-sm bg-white">
+                <option value="Electrical">Electrical</option>
+                <option value="Aircond">Aircond</option>
+                <option value="Fabricate">Fabricate</option>
+                <option value="Construction">Construction</option>
+                <option value="Consumable">Consumable</option>
+              </select>
+            </div>
+            <div>
+              <input type="text" id="bom-owner-address" placeholder="Alamat Projek / Owner" class="w-full px-3 py-2 border rounded-lg text-sm" />
+            </div>
+
+            <!-- Add Task Description -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <label class="block text-xs font-bold uppercase tracking-wide text-slate-700">1. Task Description</label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  id="bom-task-input"
+                  placeholder="Contoh: Socket 16A wiring loop from original point"
+                  class="flex-1 px-3 py-2 border rounded-lg text-sm bg-white"
+                />
+                <button type="button" onclick="addBomTask()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-xs font-semibold shrink-0">
+                  <i class="fa-solid fa-plus mr-1"></i> Add Task
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="text-slate-500 font-medium">Active Task:</span>
+                <select id="bom-active-task-select" onchange="renderBomDraft()" class="flex-1 min-w-[200px] px-2.5 py-1.5 border rounded-lg bg-white font-medium text-slate-800"></select>
+              </div>
+            </div>
+
+            <!-- Add Materials -->
+            <div class="p-3.5 rounded-xl bg-white border border-slate-200 space-y-3">
+              <label class="block text-xs font-bold uppercase tracking-wide text-slate-700">2. Add Materials to Task</label>
+              <div class="flex flex-wrap gap-2 items-center">
+                <select id="bom-mat-select" onchange="previewBomLine()" class="flex-1 min-w-[180px] px-3 py-2 border rounded-lg text-sm bg-white"></select>
+                <input type="number" step="0.01" id="bom-width-ft" oninput="previewBomLine()" placeholder="W (ft)" class="w-20 px-2.5 py-2 border rounded-lg text-sm mono" />
+                <span class="text-xs text-slate-400">×</span>
+                <input type="number" step="0.01" id="bom-length-ft" oninput="previewBomLine()" placeholder="L (ft)" class="w-20 px-2.5 py-2 border rounded-lg text-sm mono" />
+                <input type="number" id="bom-mat-qty" value="1" min="1" oninput="previewBomLine()" placeholder="Qty" class="w-20 px-2.5 py-2 border rounded-lg text-sm mono" />
+                <button type="button" onclick="addBomDraftItem()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-semibold">+ Add Material</button>
+              </div>
+              <div id="bom-calc-hint" class="text-xs text-slate-500 mono"></div>
+            </div>
+
+            <!-- Grouped Task & Material List -->
+            <div id="bom-draft-body" class="space-y-3"></div>
+
+            <div class="flex items-center justify-between pt-2 border-t">
+              <div id="bom-draft-total" class="text-xl font-extrabold text-blue-700 mono">RM 0.00</div>
+              <button type="button" onclick="finalizeProjectBom()" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg text-sm">Proceed &amp; Create Folder</button>
+            </div>
+          </div>
+
+          <div class="card p-5 lg:col-span-5 space-y-3">
+            <h3 class="font-bold text-slate-800">Saved Project Folders</h3>
+            <div id="saved-folders-list" class="space-y-3 max-h-[520px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2C. SUB PO FORM (AAW PO) -->
+      <section id="view-sub-po" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="card p-5 lg:col-span-7 space-y-4">
+            <div class="border-b pb-2">
+              <h3 class="font-bold text-slate-800">Sub PO Form — <span class="text-amber-600">AAW PO</span></h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Project Folder *</label>
+                <select id="po-folder-select" onchange="loadFolderIntoSubPO()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Purchase Order Ref (Auto)</label>
+                <input type="text" id="po-number" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-sm mono font-bold text-amber-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Project Ref / Customer (Auto)</label>
+                <input type="text" id="po-proj-customer" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Date</label>
+                <input type="date" id="po-date" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+            </div>
+            <div class="overflow-x-auto border rounded-lg">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-100 uppercase">
+                  <tr>
+                    <th class="px-3 py-2">Sel</th>
+                    <th class="px-3 py-2">No.</th>
+                    <th class="px-3 py-2">Items</th>
+                    <th class="px-3 py-2 text-center">Qty</th>
+                  </tr>
+                </thead>
+                <tbody id="po-items-body" class="divide-y"></tbody>
+              </table>
+            </div>
+            <div class="flex justify-end pt-2">
+              <button type="button" onclick="generateSubPOPdf()" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold px-5 py-2.5 rounded-lg text-sm">
+                <i class="fa-solid fa-file-contract mr-1.5"></i> Generate PO Doc &amp; PDF
+              </button>
+            </div>
+          </div>
+          <div class="card p-5 lg:col-span-5 space-y-3">
+            <h3 class="font-bold text-slate-800">Issued Purchase Orders (AAW PO)</h3>
+            <div id="sub-po-history" class="space-y-2 max-h-[500px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3A. QUOTATION FORM (AAW QUO) -->
+      <section id="view-quotation" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="card p-5 lg:col-span-7 space-y-4">
+            <div class="border-b pb-2">
+              <h3 class="font-bold text-slate-800">Price Quotation Form — <span class="text-blue-600">AAW Quo</span></h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Project Folder *</label>
+                <select id="qt-folder-select" onchange="loadFolderIntoQuotation()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Quotation Ref (Auto)</label>
+                <input type="text" id="qt-ref-code" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-xs mono font-bold text-blue-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Date</label>
+                <input type="date" id="qt-date" onchange="loadFolderIntoQuotation()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Prepared For</label>
+                <input type="text" id="qt-owner-name" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Project Name</label>
+                <input type="text" id="qt-proj-name" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-medium" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Client WhatsApp No.</label>
+                <input type="text" id="qt-phone" placeholder="60123456789" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm mono" />
+              </div>
+            </div>
+
+            <!-- Long text Items + Editable Qty (1 pcs / 1 lot / 1 shj) -->
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-start">
+              <div class="sm:col-span-3">
+                <label class="block text-xs font-semibold mb-1">Items *</label>
+                <textarea
+                  id="qt-task"
+                  rows="4"
+                  placeholder="Supply, fabrication & installation works..."
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm leading-relaxed focus:ring-2 focus:ring-blue-500 outline-none"
+                ></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Qty</label>
+                <input
+                  type="text"
+                  id="qt-qty"
+                  value="1 lot"
+                  oninput="recalcQuotation()"
+                  placeholder="1 pcs / 1 lot / 1 shj"
+                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm mono focus:ring-2 focus:ring-blue-500 outline-none"
+                />
+                <p class="text-[11px] text-slate-400 mt-1">Contoh: 1 pcs, 1 lot, 1 shj</p>
+              </div>
+            </div>
+
+            <!-- Margin & Nett Price Calculator -->
+            <div class="bg-slate-50 p-4 rounded-xl border space-y-3">
+              <div class="flex justify-between text-xs font-bold">
+                <span>INTERNAL COSTING &amp; MARKUP</span>
+                <span>BOM Cost: <strong id="qt-base-bom" class="mono text-blue-700">RM 0.00</strong></span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="bg-white p-2.5 rounded border flex justify-between items-center">
+                  <div>Material Markup % <input type="number" id="qt-pct-mat" value="30" oninput="recalcQuotation()" class="w-16 ml-1 px-1.5 py-1 border rounded mono" /></div>
+                  <strong id="qt-amt-mat" class="mono">RM 0.00</strong>
+                </div>
+                <div class="bg-white p-2.5 rounded border flex justify-between items-center">
+                  <div>Manpower % <input type="number" id="qt-pct-man" value="20" oninput="recalcQuotation()" class="w-16 ml-1 px-1.5 py-1 border rounded mono" /></div>
+                  <strong id="qt-amt-man" class="mono">RM 0.00</strong>
+                </div>
+                <div class="bg-white p-2.5 rounded border flex justify-between items-center">
+                  <div>Tools/Consumable % <input type="number" id="qt-pct-tools" value="5" oninput="recalcQuotation()" class="w-16 ml-1 px-1.5 py-1 border rounded mono" /></div>
+                  <strong id="qt-amt-tools" class="mono">RM 0.00</strong>
+                </div>
+                <div class="bg-white p-2.5 rounded border flex justify-between items-center">
+                  <div>Others % <input type="number" id="qt-pct-others" value="5" oninput="recalcQuotation()" class="w-16 ml-1 px-1.5 py-1 border rounded mono" /></div>
+                  <strong id="qt-amt-others" class="mono">RM 0.00</strong>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 pt-2 border-t text-xs">
+                <div>Nett Unit Price: <strong id="qt-unit-price" class="mono text-slate-800">RM 0.00</strong></div>
+                <div class="text-right">Total Amount: <span id="qt-grand-total" class="text-xl font-extrabold text-emerald-700 mono">RM 0.00</span></div>
+              </div>
+            </div>
+
+            <div class="flex gap-3">
+              <button type="button" onclick="proceedQuotation(false)" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm">
+                <i class="fa-solid fa-file-pdf mr-1.5"></i> Generate Quotation Doc &amp; PDF
+              </button>
+              <button type="button" onclick="proceedQuotation(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2.5 rounded-lg text-sm">
+                <i class="fa-brands fa-whatsapp mr-1.5"></i> PDF + WhatsApp
+              </button>
+            </div>
+          </div>
+
+          <div class="card p-5 lg:col-span-5 space-y-3">
+            <h3 class="font-bold text-slate-800">Issued Quotations (AAW Quo)</h3>
+            <div id="quotation-history-list" class="space-y-2.5 max-h-[540px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3B. INVOICE FORM (AAW ENG. SOLUTION INVOICE) -->
+      <section id="view-invoice" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="card p-5 lg:col-span-7 space-y-4">
+            <div class="border-b pb-2">
+              <h3 class="font-bold text-slate-800">Invoice Form — <span class="text-emerald-600">AAW Eng. Solution Invoice</span></h3>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Project Folder *</label>
+                <select id="inv-folder-select" onchange="loadFolderIntoInvoice()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Invoice Ref (Auto)</label>
+                <input type="text" id="inv-number" readonly class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-xs mono font-bold text-emerald-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Date</label>
+                <input type="date" id="inv-date" onchange="loadFolderIntoInvoice()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Prepared For</label>
+                <input type="text" id="inv-client" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Project Name</label>
+                <input type="text" id="inv-proj-name" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Payment Milestone (50/30/20)</label>
+                <select id="inv-milestone" onchange="recalcInvoiceAmount()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+                  <option value="50% Deposit Upon Received P.O">50% Deposit Upon P.O</option>
+                  <option value="30% Progress Upon Installation">30% Upon Installation</option>
+                  <option value="20% Final Report Handover">20% Upon Final Report</option>
+                  <option value="100% Full Payment">100% Full Payment</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-start">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold mb-1">Items</label>
+                <textarea id="inv-desc" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Qty</label>
+                <input type="text" id="inv-qty" value="1 lot" oninput="recalcInvoiceAmount()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm mono" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Amount (RM)</label>
+                <input type="number" step="0.01" id="inv-amount" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm mono font-bold" />
+              </div>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="button" onclick="generateInvoicePdf()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-lg text-sm">
+                <i class="fa-solid fa-file-invoice mr-1.5"></i> Generate Invoice Doc &amp; PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="card p-5 lg:col-span-5 space-y-3">
+            <h3 class="font-bold text-slate-800">Issued Invoices (AAW Inv)</h3>
+            <div id="invoice-history-list" class="space-y-2.5 max-h-[500px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3C. PAYMENT RECEIPT FLOW -->
+      <section id="view-payment-receipt" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="card p-5 lg:col-span-6 space-y-4">
+            <h3 class="font-bold text-slate-800">Record Client Payment Receipt</h3>
+            <form onsubmit="recordPayment(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Project Folder *</label>
+                <select id="pay-folder-select" class="w-full px-3 py-2 border rounded-lg text-sm bg-white"></select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Payment Type</label>
+                  <select id="pay-type" class="w-full px-3 py-2 border rounded-lg text-sm bg-white">
+                    <option value="50% Deposit">50% Deposit</option>
+                    <option value="30% Progress">30% Progress</option>
+                    <option value="20% Final">20% Final</option>
+                    <option value="Full Settlement">Full Settlement</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Amount Received (RM) *</label>
+                  <input type="number" step="0.01" min="0" id="pay-amount" required class="w-full px-3 py-2 border rounded-lg text-sm mono" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Payment Date *</label>
+                  <input type="date" id="pay-date" required class="w-full px-3 py-2 border rounded-lg text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Receipt / Slip Reference</label>
+                  <input type="text" id="pay-file" placeholder="CIMB-SLIP-001" class="w-full px-3 py-2 border rounded-lg text-sm" />
+                </div>
+              </div>
+              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg text-sm">Save Payment &amp; Sync</button>
+            </form>
+          </div>
+
+          <div class="card p-5 lg:col-span-6 space-y-3">
+            <h3 class="font-bold text-slate-800">Payment Receipts Ledger</h3>
+            <div id="payment-history-list" class="space-y-2.5 max-h-[480px] overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. BOM / QUOTE ADJUSTMENT -->
+      <section id="view-adjustment" class="hidden space-y-6">
+        <div class="card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+            <div>
+              <h3 class="font-bold text-slate-800">Project BOM &amp; Status Adjustment</h3>
+              <p class="text-xs text-slate-500">Update project status or adjust BOM total</p>
+            </div>
+            <select id="adj-folder-select" onchange="loadFolderIntoAdjustment()" class="px-3 py-2 border rounded-lg text-sm bg-white min-w-[240px]"></select>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1">Project Status</label>
+              <select id="adj-status" class="w-full px-3 py-2 border rounded-lg text-sm bg-white">
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Done">Done</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">Adjusted BOM Total (RM)</label>
+              <input type="number" step="0.01" id="adj-bom-total" class="w-full px-3 py-2 border rounded-lg text-sm mono font-bold" />
+            </div>
+            <div class="flex items-end">
+              <button type="button" onclick="saveProjectAdjustment()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2.5 rounded-lg text-sm">Update Project &amp; Sync</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. COMPANY EXPENSE -->
+      <section id="view-expense" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="card p-5 lg:col-span-5 space-y-4">
+            <h3 class="font-bold text-slate-800">Record Company Expense</h3>
+            <form onsubmit="addExpense(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Expense Type</label>
+                <select id="exp-type" class="w-full px-3 py-2 border rounded-lg text-sm bg-white">
+                  <option value="Material">Material</option>
+                  <option value="Salary">Salary</option>
+                  <option value="Transport">Transport</option>
+                  <option value="Overhead">Overhead</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Project Folder (Optional)</label>
+                <select id="exp-folder-select" class="w-full px-3 py-2 border rounded-lg text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Description *</label>
+                <input type="text" id="exp-desc" required placeholder="e.g. Petrol / Welding rods / Worker wages" class="w-full px-3 py-2 border rounded-lg text-sm" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Amount (RM) *</label>
+                  <input type="number" step="0.01" min="0" id="exp-amount" required class="w-full px-3 py-2 border rounded-lg text-sm mono" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Date *</label>
+                  <input type="date" id="exp-date" required class="w-full px-3 py-2 border rounded-lg text-sm" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Receipt / File Ref</label>
+                <input type="text" id="exp-file" placeholder="REC-001" class="w-full px-3 py-2 border rounded-lg text-sm" />
+              </div>
+              <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-lg text-sm">Save Expense &amp; Sync</button>
+            </form>
+          </div>
+
+          <div class="card lg:col-span-7 overflow-hidden">
+            <div class="px-5 py-4 border-b font-bold text-slate-800">Expenses Ledger</div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-xs uppercase border-b">
+                  <tr>
+                    <th class="px-4 py-3">Date</th>
+                    <th class="px-4 py-3">Type</th>
+                    <th class="px-4 py-3">Project</th>
+                    <th class="px-4 py-3">Description</th>
+                    <th class="px-4 py-3 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="expense-table-body" class="divide-y"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- GOOGLE SHEET / WEB APP MODAL -->
+  <div id="sheet-modal" class="hidden fixed inset-0 bg-slate-900/60 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-bold text-slate-800">Connect Google Apps Script Web App</h3>
+        <button onclick="closeSheetModal()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Apps Script Web App URL (/exec)</label>
+          <input type="url" id="webapp-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 border rounded-lg mono text-xs" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="saveWebAppConfig()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg">Save &amp; Sync Now</button>
+          <button type="button" onclick="pullFromSheet()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg">Pull Sheet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'AAW_ENG_PORTAL_STATE_V1';
+    const WEBAPP_URL_KEY = 'AAW_ENG_WEBAPP_URL';
+
+    const DEFAULT_STATE = {
+      materials: [
+        { id: 'M-1', trade: 'Fabricate', name: 'Hollow section 2inch x 3inch x 1.6mm', price: 48.00, unit: 'btg', subcat: 'Hollow', supplier: 'SH Bungamanis Steel' },
+        { id: 'M-2', trade: 'Fabricate', name: 'Polycarbonate / Metal Deck Roofing', price: 14.50, unit: 'sqft', subcat: 'Roofing', supplier: 'SH Bungamanis Steel' },
+        { id: 'M-3', trade: 'Electrical', name: '2.5mm PVC Cable (100m)', price: 165.00, unit: 'roll', subcat: 'Cable', supplier: 'Kejuruteraan Elektrik' },
+        { id: 'M-4', trade: 'Aircond', name: '1.5HP Inverter Aircond Set', price: 1650.00, unit: 'set', subcat: 'Split Unit', supplier: 'CoolTech Supply' }
+      ],
+      projects: [],
+      quotations: [],
+      subPOs: [],
+      invoices: [],
+      payments: [],
+      expenses: []
+    };
+
+    let state = loadState();
+    let currentMatTab = 'Electrical';
+    let bomDraftItems = [];
+    let ytdChartInstance = null;
+    let yearlyChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_STATE), ...parsed };
+      } catch (_) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getWebAppUrl() {
+      return (localStorage.getItem(WEBAPP_URL_KEY) || '').trim();
+    }
+
+    function updateSyncBadge(text, colorClass = 'text-emerald-400') {
+      const badge = document.getElementById('sync-status-badge');
+      if (!badge) return;
+      badge.className = `flex items-center gap-1.5 font-medium ${colorClass}`;
+      badge.innerHTML = `<i class="fa-solid fa-circle text-[8px]"></i> ${text}`;
+    }
+
+    async function syncAllToSheet() {
+      saveLocalState();
+      const url = getWebAppUrl();
+      if (!url) return;
+      try {
+        updateSyncBadge('Syncing to Sheet...', 'text-blue-400');
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'syncAll', state })
+        });
+        updateSyncBadge('Synced with Google Sheet', 'text-emerald-400');
+      } catch (err) {
+        updateSyncBadge('Sync Error (Saved Local)', 'text-rose-400');
+      }
+    }
+
+    async function pullFromSheet() {
+      const url = getWebAppUrl();
+      if (!url) {
+        openSheetModal();
+        return;
+      }
+      try {
+        updateSyncBadge('Pulling from Sheet...', 'text-blue-400');
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json && json.status === 'ok' && json.data) {
+          state = {
+            ...structuredClone(DEFAULT_STATE),
+            materials: json.data.materials || [],
+            projects: json.data.projects || [],
+            quotations: json.data.quotations || [],
+            subPOs: json.data.subpos || [],
+            invoices: json.data.invoices || [],
+            payments: json.data.payments || [],
+            expenses: json.data.expenses || []
+          };
+          saveLocalState();
+          refreshAllViews();
+          updateSyncBadge('Synced with Google Sheet', 'text-emerald-400');
+        }
+      } catch (err) {
+        updateSyncBadge('Pull Failed (Using Local)', 'text-amber-400');
+      }
+    }
+
+    function openSheetModal() {
+      document.getElementById('webapp-url-input').value = getWebAppUrl();
+      document.getElementById('sheet-modal').classList.remove('hidden');
+    }
+
+    function closeSheetModal() {
+      document.getElementById('sheet-modal').classList.add('hidden');
+    }
+
+    async function saveWebAppConfig() {
+      const url = (document.getElementById('webapp-url-input').value || '').trim();
+      localStorage.setItem(WEBAPP_URL_KEY, url);
+      closeSheetModal();
+      if (url) {
+        await syncAllToSheet();
+      } else {
+        updateSyncBadge('Local Mode (Set Web App URL)', 'text-amber-400');
+      }
+    }
+
+    function resetDemoData() {
+      if (!confirm('Reset semua data tempatan kepada nilai lalai?')) return;
+      state = structuredClone(DEFAULT_STATE);
+      bomDraftItems = [];
+      saveLocalState();
+      refreshAllViews();
+    }
+
+    function fmtRM(val) {
+      const n = Number(val) || 0;
+      return `RM ${n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function parseUnitNumber(unitVal) {
+      const match = String(unitVal ?? '').match(/[\d]+(\.[\d]+)?/);
+      const num = match ? parseFloat(match[0]) : 1;
+      return num > 0 ? num : 1;
+    }
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function compactDate(isoDate) {
+      return String(isoDate || todayISO()).replace(/-/g, '');
+    }
+
+    function sanitizeCodePart(str) {
+      return String(str || 'ITEM')
+        .trim()
+        .toUpperCase()
+        .replace(/[^A-Z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'ITEM';
+    }
+
+    function toggleGroup(id) {
+      const el = document.getElementById(id);
+      const chev = document.getElementById('chevron-' + id);
+      if (!el) return;
+      el.classList.toggle('hidden');
+      if (chev) chev.classList.toggle('rotate-180');
+    }
+
+    const PAGE_META = {
+      'dashboard': ['Executive Dashboard', 'SH Bungamanis Enterprise • CIMB 8605037280 • WhatsApp: 014-5271767'],
+      'material-update': ['Material Update Form', 'Maintain master material pricing & suppliers per trade'],
+      'project-bom': ['Project BOM List', 'Build project BOM & create project folders'],
+      'sub-po': ['Sub PO Form (AAW PO)', 'Generate Purchase Order Google Doc & PDF'],
+      'quotation': ['Quotation Form (AAW Quo)', 'Calculate markup & generate Price Quotation Doc + PDF'],
+      'invoice': ['Invoice Form (AAW Inv)', 'Generate Invoice Doc + PDF by milestone'],
+      'payment-receipt': ['Payment Receipt Flow', 'Record client payments & track income'],
+      'adjustment': ['BOM / Quote Adjustment', 'Adjust project status and BOM totals'],
+      'expense': ['Company Expense', 'Track operational and project expenses']
+    };
+
+    function navigate(viewId) {
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item, .subnav-item').forEach(btn => btn.classList.remove('active'));
+      const navBtn = document.getElementById('nav-' + viewId);
+      if (navBtn) navBtn.classList.add('active');
+
+      const meta = PAGE_META[viewId] || ['AAW Engineering Solution', ''];
+      document.getElementById('page-title').textContent = meta[0];
+      document.getElementById('page-subtitle').textContent = meta[1];
+
+      refreshAllViews();
+    }
+
+    // --- DASHBOARD ---
+    function renderDashboard() {
+      const projects = state.projects || [];
+      const payments = state.payments || [];
+      const expenses = state.expenses || [];
+      const quotations = state.quotations || [];
+
+      document.getElementById('kpi-total-projects').textContent = projects.length;
+      document.getElementById('kpi-in-progress').textContent = projects.filter(p => p.status === 'In Progress').length;
+      document.getElementById('kpi-pending').textContent = projects.filter(p => !p.status || p.status === 'Pending').length;
+      document.getElementById('kpi-done').textContent = projects.filter(p => p.status === 'Done').length;
+
+      const totalIncome = payments.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+      const totalExpense = expenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const totalReturn = totalIncome - totalExpense;
+      const margin = totalIncome > 0 ? ((totalReturn / totalIncome) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpi-income').textContent = fmtRM(totalIncome);
+      document.getElementById('kpi-expense').textContent = fmtRM(totalExpense);
+      document.getElementById('kpi-return').textContent = fmtRM(totalReturn);
+      document.getElementById('kpi-margin-badge').textContent = `Net margin: ${margin}%`;
+
+      const tbody = document.getElementById('dashboard-project-table');
+      tbody.innerHTML = projects.length ? projects.map(p => {
+        const quotesForProj = quotations.filter(q => q.folderCode === p.code);
+        const latestQuote = quotesForProj.length ? quotesForProj[quotesForProj.length - 1] : null;
+        const paidForProj = payments.filter(pay => pay.folderCode === p.code).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 mono text-xs font-semibold text-blue-700">${p.code}</td>
+            <td class="px-4 py-3"><div class="font-semibold">${p.projectName}</div><div class="text-xs text-slate-500">${p.ownerName}</div></td>
+            <td class="px-4 py-3 text-xs">${p.category}</td>
+            <td class="px-4 py-3 text-right mono text-xs">${fmtRM(p.bomTotal)}</td>
+            <td class="px-4 py-3 text-right mono text-xs font-semibold">${fmtRM(latestQuote ? latestQuote.grandTotal : 0)}</td>
+            <td class="px-4 py-3 text-right mono text-xs text-emerald-700">${fmtRM(paidForProj)}</td>
+            <td class="px-4 py-3 text-xs"><span class="px-2 py-0.5 rounded bg-slate-100 font-medium">${p.status || 'Pending'}</span></td>
+          </tr>
+        `;
+      }).join('') : `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-400">No project folders yet. Create one in Project BOM List.</td></tr>`;
+
+      renderCharts(totalIncome, totalExpense, totalReturn);
+    }
+
+    function renderCharts(income, expense, net) {
+      const ytdCtx = document.getElementById('ytdChart')?.getContext('2d');
+      const yearlyCtx = document.getElementById('yearlyChart')?.getContext('2d');
+      if (!ytdCtx || !yearlyCtx) return;
+
+      if (ytdChartInstance) ytdChartInstance.destroy();
+      if (yearlyChartInstance) yearlyChartInstance.destroy();
+
+      ytdChartInstance = new Chart(ytdCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Income', 'Expense', 'Net Return'],
+          datasets: [{
+            label: 'RM (YTD)',
+            data: [income, expense, net],
+            backgroundColor: ['#059669', '#e11d48', '#1e293b'],
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      yearlyChartInstance = new Chart(yearlyCtx, {
+        type: 'line',
+        data: {
+          labels: ['2024', '2025', '2026'],
+          datasets: [{
+            label: 'Revenue (RM)',
+            data: [0, 0, income],
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37,99,235,0.1)',
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    // --- MATERIALS ---
+    let parsedReceiptDrafts = [];
+
+    function setMaterialTab(trade) {
+      currentMatTab = trade;
+      ['Electrical', 'Aircond', 'Fabricate', 'Construction', 'Consumable'].forEach(t => {
+        const btn = document.getElementById('mat-tab-' + t);
+        if (!btn) return;
+        btn.className = t === trade
+          ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white'
+          : 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100';
+      });
+      const tradeEl = document.getElementById('mat-trade');
+      const formTitleEl = document.getElementById('mat-form-title');
+      const headingEl = document.getElementById('mat-table-heading');
+      const pdfTargetEl = document.getElementById('pdf-target-trade');
+      if (tradeEl) tradeEl.value = trade;
+      if (formTitleEl) formTitleEl.textContent = `Add / Update ${trade} Material`;
+      if (headingEl) headingEl.textContent = trade;
+      if (pdfTargetEl) pdfTargetEl.textContent = trade;
+      renderMaterials();
+    }
+
+    function resetMaterialForm() {
+      document.getElementById('mat-edit-id').value = '';
+      document.getElementById('mat-name').value = '';
+      document.getElementById('mat-price').value = '';
+      document.getElementById('mat-unit').value = 'pcs';
+      document.getElementById('mat-subcat').value = '';
+      document.getElementById('mat-supplier').value = '';
+    }
+
+    async function saveMaterial(e) {
+      e.preventDefault();
+      const editId = document.getElementById('mat-edit-id').value;
+      const item = {
+        id: editId || ('MAT-' + Date.now()),
+        trade: document.getElementById('mat-trade').value,
+        name: document.getElementById('mat-name').value.trim(),
+        price: Number(document.getElementById('mat-price').value) || 0,
+        unit: (document.getElementById('mat-unit').value || 'pcs').trim(),
+        subcat: document.getElementById('mat-subcat').value.trim(),
+        supplier: document.getElementById('mat-supplier').value.trim()
+      };
+      if (editId) {
+        const idx = state.materials.findIndex(m => m.id === editId);
+        if (idx !== -1) state.materials[idx] = item;
+      } else {
+        state.materials.push(item);
+      }
+      resetMaterialForm();
+      renderMaterials();
+      populateBomMaterialSelector();
+      await syncAllToSheet();
+    }
+
+    function editMaterial(id) {
+      const m = state.materials.find(x => x.id === id);
+      if (!m) return;
+      setMaterialTab(m.trade);
+      document.getElementById('mat-edit-id').value = m.id;
+      document.getElementById('mat-name').value = m.name;
+      document.getElementById('mat-price').value = m.price;
+      document.getElementById('mat-unit').value = m.unit || 'pcs';
+      document.getElementById('mat-subcat').value = m.subcat || '';
+      document.getElementById('mat-supplier').value = m.supplier || '';
+    }
+
+    async function deleteMaterial(id) {
+      state.materials = state.materials.filter(m => m.id !== id);
+      renderMaterials();
+      populateBomMaterialSelector();
+      await syncAllToSheet();
+    }
+
+    function renderMaterials() {
+      const q = (document.getElementById('mat-search')?.value || '').toLowerCase();
+      const rows = (state.materials || []).filter(m =>
+        m.trade === currentMatTab &&
+        (!q || m.name.toLowerCase().includes(q) || (m.supplier || '').toLowerCase().includes(q) || (m.subcat || '').toLowerCase().includes(q))
+      );
+      const tbody = document.getElementById('material-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = rows.length ? rows.map(m => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-3 font-medium">${m.name} <span class="text-xs text-slate-400">(${m.unit || 'pcs'})</span></td>
+          <td class="px-4 py-3 text-xs">${m.subcat || '-'}</td>
+          <td class="px-4 py-3 text-xs">${m.supplier || '-'}</td>
+          <td class="px-4 py-3 text-right mono text-xs font-semibold">${fmtRM(m.price)}</td>
+          <td class="px-4 py-3 text-center space-x-2">
+            <button onclick="editMaterial('${m.id}')" class="text-blue-600 hover:underline text-xs">Edit</button>
+            <button onclick="deleteMaterial('${m.id}')" class="text-rose-600 hover:underline text-xs">Del</button>
+          </td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">No materials in ${currentMatTab}.</td></tr>`;
+    }
+
+    async function extractLinesFromPdf(file) {
+      if (!file || typeof pdfjsLib === 'undefined') {
+        throw new Error('Pustaka PDF.js tidak dimuatkan.');
+      }
+      if (pdfjsLib.GlobalWorkerOptions) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+
+      const buffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+      const allLines = [];
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        const rowMap = new Map();
+
+        content.items.forEach(item => {
+          const str = String(item.str || '').trim();
+          if (!str) return;
+          const y = item.transform && Array.isArray(item.transform)
+            ? Math.round(item.transform[5] / 3) * 3
+            : p * 1000;
+          const x = item.transform && Array.isArray(item.transform) ? item.transform[4] : 0;
+          if (!rowMap.has(y)) rowMap.set(y, []);
+          rowMap.get(y).push({ x, str });
+        });
+
+        const sortedYs = [...rowMap.keys()].sort((a, b) => b - a);
+        sortedYs.forEach(y => {
+          const lineStr = rowMap.get(y)
+            .sort((a, b) => a.x - b.x)
+            .map(part => part.str)
+            .join(' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+          if (lineStr) allLines.push(lineStr);
+        });
+      }
+
+      return allLines;
+    }
+
+    function detectSupplierFromLines(lines) {
+      for (const l of lines) {
+        if (/pan\s*hardware/i.test(l)) {
+          return 'Pan Hardware';
+        }
+      }
+      for (let i = 0; i < Math.min(lines.length, 8); i++) {
+        const l = lines[i];
+        if (/(sdn\.?\s*bhd|enterprise|trading|hardware|elektrik|steel|supply|marketing|resources)/i.test(l) && l.length <= 75) {
+          return l.replace(/\s*\([^)]*\)\s*$/, '').trim();
+        }
+      }
+      return 'PDF Supplier';
+    }
+
+    function parseReceiptItemsFromLines(lines, defaultTrade, supplierGuess) {
+      const skipPattern = /^(subtotal|sub\s*total|total\s*amount|grand\s*total|total\b|rounding|cash|change|sst|service\s*tax|tax\s*invoice|sales\s*order|invoice\s*no|receipt\s*no|date\s*:|tel\s*:|fax\s*:|ssm|reg\s*no|page\s*\d|thank\s*you|remarks|notes|issued\s*by|authorised\s*by|ringgit\s*malaysia|part\s*description|company\s*\/\s*supplier|store\s*location|unit\s*price|description\s+qty)/i;
+      const results = [];
+
+      // Gabungkan baris sambungan ringkas seperti "**refer drawing" atau "**Color : ..." ke item sebelumnya
+      const mergedLines = [];
+      lines.forEach(raw => {
+        const line = String(raw || '').trim();
+        if (!line) return;
+        if (/^(\*\*|color\s*:|refer\s+drawing|tal\b)/i.test(line) && mergedLines.length > 0) {
+          mergedLines[mergedLines.length - 1] += ' ' + line.replace(/^\*+\s*/, '');
+        } else {
+          mergedLines.push(line);
+        }
+      });
+
+      mergedLines.forEach(line => {
+        if (skipPattern.test(line)) return;
+
+        // Normalise koma perpuluhan OCR & tanda "/" yang melekat pada angka (cth: "95.0000/" atau "1.0000/")
+        const cleanLine = line
+          .replace(/(?<=\d),(?=\d{1,4}\b)/g, '.')
+          .replace(/(\d+(?:\.\d+)?)\s*\/(?=\s|$)/g, '$1');
+
+        // Kes 1: Format Sales Order / Invois -> "1. [Desc] [Qty] [UOM] [UnitPrice] [Total]"
+        const soMatch = cleanLine.match(/^(\d{1,2})\.\s+(.+?)\s+(\d+(?:\.\d+)?)\s+(PCS|PC|BTG|ROLL|SET|LOT|KG|M|FT|SQFT|BOX(?:-\d+)?|TIN|BAG|UNIT)\s+(\d+(?:\.\d+)?)\s+(\d{1,3}(?:,\d{3})*\.\d{2})\s*$/i);
+        if (soMatch) {
+          const desc = soMatch[2].replace(/\s+/g, ' ').trim();
+          const uom = soMatch[4].toLowerCase();
+          const unitPrice = parseFloat(soMatch[5]);
+          if (desc && Number.isFinite(unitPrice) && unitPrice > 0) {
+            results.push({
+              trade: defaultTrade,
+              name: desc,
+              price: Number(unitPrice.toFixed(2)),
+              unit: uom,
+              subcat: defaultTrade,
+              supplier: supplierGuess
+            });
+            return;
+          }
+        }
+
+        // Kes 2: Format jadual / screenshot / resit biasa
+        const numMatches = [...cleanLine.matchAll(/(?:RM\s*)?(\d{1,3}(?:,\d{3})*(?:\.\d{1,4})?)/gi)];
+        if (!numMatches.length) return;
+
+        // Jika ada >= 2 angka perpuluhan (cth: unit price & line total), ambil angka kedua terakhir; jika tidak, ambil angka terakhir
+        const decimalMatches = numMatches.filter(m => /\.\d+/.test(m[1]));
+        const chosenMatch = decimalMatches.length >= 2
+          ? decimalMatches[decimalMatches.length - 2]
+          : numMatches[numMatches.length - 1];
+
+        const priceVal = parseFloat(chosenMatch[1].replace(/,/g, ''));
+        if (!Number.isFinite(priceVal) || priceVal <= 0) return;
+
+        let namePart = cleanLine.slice(0, chosenMatch.index).trim();
+        namePart = namePart
+          .replace(/\bPan\s*Hardware(\s*Sdn\.?\s*Bhd)?\b/gi, '')
+          .replace(/\bMeru\b/gi, '')
+          .replace(/^\d{1,3}[\.\)]\s*/, '')
+          .trim();
+
+        let unitGuess = 'pcs';
+        const slashUnitMatch = namePart.match(/\/\s*(pcs|pc|btg|roll|set|lot|kg|m|ft|sqft|box|tin|bag|unit|\d+\s*ft)\s*$/i);
+        if (slashUnitMatch) {
+          unitGuess = slashUnitMatch[1].replace(/\s+/g, '').toLowerCase();
+          namePart = namePart.slice(0, slashUnitMatch.index).trim();
+        } else {
+          const unitMatch = namePart.match(/\b(\d+(?:\.\d+)?)\s*(pcs|pc|btg|roll|set|lot|kg|m|ft|sqft|box|tin|bag|unit)\b\s*$/i);
+          if (unitMatch) {
+            unitGuess = unitMatch[2].toLowerCase();
+            namePart = namePart.slice(0, unitMatch.index).trim();
+          }
+        }
+
+        namePart = namePart.replace(/\s+/g, ' ').trim();
+        if (!namePart || namePart.length < 2 || /^\d+$/.test(namePart)) return;
+
+        results.push({
+          trade: defaultTrade,
+          name: namePart,
+          price: Number(priceVal.toFixed(2)),
+          unit: unitGuess,
+          subcat: defaultTrade,
+          supplier: supplierGuess
+        });
+      });
+
+      return results;
+    }
+
+    async function extractLinesFromImage(file, onProgress) {
+      if (!file || typeof Tesseract === 'undefined') {
+        throw new Error('Pustaka Tesseract.js tidak dimuatkan.');
+      }
+
+      const worker = await Tesseract.createWorker('eng', 1, {
+        logger: (m) => {
+          if (typeof onProgress === 'function' && m && typeof m.progress === 'number') {
+            onProgress(Math.round(m.progress * 100));
+          }
+        }
+      });
+
+      try {
+        const { data } = await worker.recognize(file);
+        const rawText = (data && data.text) ? data.text : '';
+        return rawText
+          .split(/\r?\n/)
+          .map(l => l.replace(/\s+/g, ' ').trim())
+          .filter(Boolean);
+      } finally {
+        await worker.terminate();
+      }
+    }
+
+    async function handleReceiptFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      const statusEl = document.getElementById('mat-pdf-status');
+      if (!file) return;
+
+      try {
+        const isImage = /^image\//i.test(file.type) || /\.(jpe?g|png|webp|bmp)$/i.test(file.name);
+        let lines = [];
+
+        if (isImage) {
+          if (statusEl) {
+            statusEl.innerHTML = `<span class="text-blue-600 font-medium">Membaca teks gambar resit (OCR): 0%...</span>`;
+          }
+          lines = await extractLinesFromImage(file, (pct) => {
+            if (statusEl) {
+              statusEl.innerHTML = `<span class="text-blue-600 font-medium">Membaca teks gambar resit (OCR): ${pct}%...</span>`;
+            }
+          });
+        } else {
+          if (statusEl) {
+            statusEl.innerHTML = `<span class="text-blue-600 font-medium">Membaca teks daripada ${file.name}...</span>`;
+          }
+          lines = await extractLinesFromPdf(file);
+        }
+
+        const supplierGuess = detectSupplierFromLines(lines);
+        const items = parseReceiptItemsFromLines(lines, currentMatTab, supplierGuess);
+
+        parsedReceiptDrafts = items;
+        renderReceiptPdfPreview();
+
+        if (!items.length) {
+          if (statusEl) {
+            statusEl.innerHTML = `<span class="text-amber-700 font-medium">Tiada baris item berharga dikesan. Anda boleh semak atau tambah secara manual.</span>`;
+          }
+        } else if (statusEl) {
+          statusEl.innerHTML = `<span class="text-emerald-700 font-medium">${items.length} item dikesan (${supplierGuess}).</span>`;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="text-rose-600 font-medium">Ralat baca fail: ${err.message || err}</span>`;
+        }
+      }
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    const MATERIAL_TRADES = ['Electrical', 'Aircond', 'Fabricate', 'Construction', 'Consumable'];
+
+    function applyBulkTradeToDrafts(tradeVal) {
+      if (!MATERIAL_TRADES.includes(tradeVal)) return;
+      parsedReceiptDrafts = parsedReceiptDrafts.map(item => ({
+        ...item,
+        trade: tradeVal,
+        subcat: item.subcat && MATERIAL_TRADES.includes(item.subcat) ? tradeVal : (item.subcat || tradeVal)
+      }));
+      renderReceiptPdfPreview();
+    }
+
+    function renderReceiptPdfPreview() {
+      const card = document.getElementById('mat-pdf-preview-card');
+      const tbody = document.getElementById('mat-pdf-preview-body');
+      const countEl = document.getElementById('pdf-parsed-count');
+      const bulkSel = document.getElementById('pdf-bulk-trade');
+      if (!card || !tbody) return;
+
+      if (bulkSel && MATERIAL_TRADES.includes(currentMatTab)) {
+        bulkSel.value = currentMatTab;
+      }
+
+      if (!parsedReceiptDrafts.length) {
+        card.classList.add('hidden');
+        tbody.innerHTML = '';
+        if (countEl) countEl.textContent = '0';
+        return;
+      }
+
+      card.classList.remove('hidden');
+      if (countEl) countEl.textContent = String(parsedReceiptDrafts.length);
+
+      tbody.innerHTML = parsedReceiptDrafts.map((it, idx) => {
+        const currentItemTrade = MATERIAL_TRADES.includes(it.trade) ? it.trade : currentMatTab;
+        const tradeOptions = MATERIAL_TRADES.map(t =>
+          `<option value="${t}" ${t === currentItemTrade ? 'selected' : ''}>${t}</option>`
+        ).join('');
+
+        return `
+          <tr>
+            <td class="px-2 py-1.5">
+              <input type="text" value="${escapeHtmlAttr(it.name)}" oninput="updateReceiptDraft(${idx}, 'name', this.value)" class="w-full px-2 py-1 border rounded text-xs" />
+            </td>
+            <td class="px-2 py-1.5">
+              <select onchange="updateReceiptDraft(${idx}, 'trade', this.value)" class="w-full px-1.5 py-1 border rounded text-xs bg-white font-medium">
+                ${tradeOptions}
+              </select>
+            </td>
+            <td class="px-2 py-1.5">
+              <input type="text" value="${escapeHtmlAttr(it.unit)}" oninput="updateReceiptDraft(${idx}, 'unit', this.value)" class="w-full px-2 py-1 border rounded text-xs mono" />
+            </td>
+            <td class="px-2 py-1.5">
+              <input type="text" value="${escapeHtmlAttr(it.subcat)}" oninput="updateReceiptDraft(${idx}, 'subcat', this.value)" class="w-full px-2 py-1 border rounded text-xs" />
+            </td>
+            <td class="px-2 py-1.5">
+              <input type="text" value="${escapeHtmlAttr(it.supplier)}" oninput="updateReceiptDraft(${idx}, 'supplier', this.value)" class="w-full px-2 py-1 border rounded text-xs" />
+            </td>
+            <td class="px-2 py-1.5">
+              <input type="number" step="0.01" min="0" value="${Number(it.price || 0).toFixed(2)}" oninput="updateReceiptDraft(${idx}, 'price', this.value)" class="w-full px-2 py-1 border rounded text-xs mono text-right" />
+            </td>
+            <td class="px-2 py-1.5 text-center">
+              <button type="button" onclick="removeReceiptDraft(${idx})" class="text-rose-600 hover:text-rose-800 font-bold">×</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateReceiptDraft(idx, field, val) {
+      if (!parsedReceiptDrafts[idx]) return;
+      if (field === 'price') {
+        parsedReceiptDrafts[idx].price = Number(val) || 0;
+      } else if (field === 'trade') {
+        const nextTrade = MATERIAL_TRADES.includes(val) ? val : currentMatTab;
+        const prevTrade = parsedReceiptDrafts[idx].trade;
+        parsedReceiptDrafts[idx].trade = nextTrade;
+        if (!parsedReceiptDrafts[idx].subcat || parsedReceiptDrafts[idx].subcat === prevTrade) {
+          parsedReceiptDrafts[idx].subcat = nextTrade;
+        }
+      } else {
+        parsedReceiptDrafts[idx][field] = String(val ?? '');
+      }
+    }
+
+    function removeReceiptDraft(idx) {
+      parsedReceiptDrafts.splice(idx, 1);
+      renderReceiptPdfPreview();
+    }
+
+    function clearReceiptPdfPreview() {
+      parsedReceiptDrafts = [];
+      const inp = document.getElementById('mat-pdf-input');
+      if (inp) inp.value = '';
+      const statusEl = document.getElementById('mat-pdf-status');
+      if (statusEl) statusEl.textContent = '';
+      renderReceiptPdfPreview();
+    }
+
+    async function commitReceiptPdfMaterials() {
+      const validItems = parsedReceiptDrafts.filter(it => String(it.name || '').trim() && Number(it.price) > 0);
+      if (!validItems.length) {
+        return alert('Tiada item sah dengan nama dan harga > 0 untuk ditambah.');
+      }
+
+      validItems.forEach((it, i) => {
+        const itemTrade = MATERIAL_TRADES.includes(it.trade) ? it.trade : currentMatTab;
+        state.materials.push({
+          id: `MAT-PDF-${Date.now()}-${i}`,
+          trade: itemTrade,
+          name: String(it.name || '').trim(),
+          price: Number(it.price) || 0,
+          unit: String(it.unit || 'pcs').trim() || 'pcs',
+          subcat: String(it.subcat || itemTrade).trim() || itemTrade,
+          supplier: String(it.supplier || 'PDF Supplier').trim() || 'PDF Supplier'
+        });
+      });
+
+      const addedCount = validItems.length;
+      clearReceiptPdfPreview();
+      renderMaterials();
+      populateBomMaterialSelector();
+      await syncAllToSheet();
+      alert(`${addedCount} material berjaya ditambah ke Material Master.`);
+    }
+
+    // --- PROJECT BOM (TASK + MATERIALS + OWNER DETAILS) ---
+    let bomDraftTasks = [];
+
+    function ensureBomDraftTasks() {
+      if (!Array.isArray(bomDraftTasks)) bomDraftTasks = [];
+      if (!bomDraftTasks.length && Array.isArray(bomDraftItems) && bomDraftItems.length) {
+        bomDraftTasks.push({
+          id: 'TASK-' + Date.now(),
+          title: 'General Works',
+          items: structuredClone(bomDraftItems)
+        });
+      }
+      if (!bomDraftTasks.length) {
+        bomDraftTasks.push({
+          id: 'TASK-' + Date.now(),
+          title: 'General Works',
+          items: []
+        });
+      }
+      syncBomActiveTaskSelector();
+    }
+
+    function syncBomActiveTaskSelector(preferredId) {
+      const sel = document.getElementById('bom-active-task-select');
+      if (!sel) return;
+      const currentVal = preferredId || sel.value;
+      sel.innerHTML = bomDraftTasks.map((t, idx) =>
+        `<option value="${t.id}">Task ${idx + 1}: ${t.title}</option>`
+      ).join('');
+      if (currentVal && bomDraftTasks.some(t => t.id === currentVal)) {
+        sel.value = currentVal;
+      } else if (bomDraftTasks[0]) {
+        sel.value = bomDraftTasks[0].id;
+      }
+    }
+
+    function addBomTask() {
+      ensureBomDraftTasks();
+      const input = document.getElementById('bom-task-input');
+      const title = (input?.value || '').trim();
+      if (!title) return alert('Sila isi Task Description terlebih dahulu.');
+
+      if (bomDraftTasks.length === 1 && bomDraftTasks[0].title === 'General Works' && bomDraftTasks[0].items.length === 0) {
+        bomDraftTasks[0].title = title;
+        syncBomActiveTaskSelector(bomDraftTasks[0].id);
+      } else {
+        const newTask = {
+          id: 'TASK-' + Date.now() + '-' + bomDraftTasks.length,
+          title,
+          items: []
+        };
+        bomDraftTasks.push(newTask);
+        syncBomActiveTaskSelector(newTask.id);
+      }
+
+      if (input) input.value = '';
+      renderBomDraft();
+    }
+
+    function removeBomTask(taskIdx) {
+      if (!confirm('Buang task ini dan semua material di dalamnya?')) return;
+      bomDraftTasks.splice(taskIdx, 1);
+      ensureBomDraftTasks();
+      renderBomDraft();
+    }
+
+    function isRoofingBomItem(mat, cat = '') {
+      const text = `${mat?.name || ''} ${mat?.trade || ''} ${mat?.subcat || ''} ${cat}`.toLowerCase();
+      return /metal\s*deck|roofing|bumbung|decking|2\.5ft\s*x\s*1ft/.test(text);
+    }
+
+    function populateBomMaterialSelector() {
+      const cat = document.getElementById('bom-category')?.value || 'Electrical';
+      const sel = document.getElementById('bom-mat-select');
+      if (!sel) return;
+      const list = (state.materials || []).filter(m => m.trade === cat);
+      sel.innerHTML = list.length
+        ? list.map(m => `<option value="${m.id}">${m.name} — ${fmtRM(m.price)}/${m.unit || 'pcs'}</option>`).join('')
+        : `<option value="">Tiada material untuk ${cat}</option>`;
+
+      const wEl = document.getElementById('bom-width-ft');
+      const lEl = document.getElementById('bom-length-ft');
+      const firstMat = list[0];
+      if (firstMat && isRoofingBomItem(firstMat, cat)) {
+        if (wEl && !wEl.value) wEl.value = '2.5';
+        if (lEl && !lEl.value) lEl.value = '5';
+      } else {
+        if (wEl) wEl.value = '';
+        if (lEl) lEl.value = '';
+      }
+
+      previewBomLine();
+    }
+
+    function previewBomLine() {
+      const cat = document.getElementById('bom-category')?.value || 'Electrical';
+      const matId = document.getElementById('bom-mat-select')?.value;
+      const mat = (state.materials || []).find(m => String(m.id) === String(matId));
+      const wEl = document.getElementById('bom-width-ft');
+      const lEl = document.getElementById('bom-length-ft');
+      const qtyEl = document.getElementById('bom-mat-qty');
+      const hint = document.getElementById('bom-calc-hint');
+
+      if (!mat) {
+        if (hint) hint.textContent = '';
+        return null;
+      }
+
+      const basePrice = Number(mat.price) || 0;
+      const qty = Math.max(1, parseInt(qtyEl?.value, 10) || 1);
+
+      if (isRoofingBomItem(mat, cat)) {
+        if (wEl && !wEl.value) wEl.value = '2.5';
+        if (lEl && !lEl.value) lEl.value = '5';
+
+        const widthFt = Number(wEl?.value) > 0 ? Number(wEl.value) : 2.5;
+        const sheetLengthFt = Number(lEl?.value) > 0 ? Number(lEl.value) : 5;
+        const pricePerSheet = Number((basePrice * sheetLengthFt).toFixed(2));
+        const subtotal = Number((pricePerSheet * qty).toFixed(2));
+
+        if (hint) {
+          hint.textContent =
+            `Roof: ${widthFt}ft × ${sheetLengthFt}ft | ` +
+            `Asas (2.5ft×1ft): ${fmtRM(basePrice)} → Sekeping (${widthFt}ft×${sheetLengthFt}ft): ${fmtRM(pricePerSheet)} | ` +
+            `Qty: ${qty} pcs | Est. ${fmtRM(subtotal)}`;
+        }
+
+        return {
+          isRoofing: true,
+          mat,
+          sheetW: widthFt,
+          sheetL: sheetLengthFt,
+          pcs: qty,
+          qty,
+          baseRatePer1Ft: basePrice,
+          pricePerSheet,
+          unitPrice: pricePerSheet,
+          subtotal
+        };
+      }
+
+      const w = parseFloat(wEl?.value) || 0;
+      const l = parseFloat(lEl?.value) || 0;
+      const factor = (w > 0 && l > 0) ? (w * l) : 1;
+      const unitPrice = Number((basePrice * factor).toFixed(2));
+      const subtotal = Number((unitPrice * qty).toFixed(2));
+
+      if (hint) {
+        hint.textContent = (w > 0 && l > 0)
+          ? `Area: ${w}ft × ${l}ft = ${factor.toFixed(2)} sqft × ${qty} = Est. ${fmtRM(subtotal)}`
+          : `Unit: ${fmtRM(unitPrice)} × ${qty} = Est. ${fmtRM(subtotal)}`;
+      }
+
+      return {
+        isRoofing: false,
+        mat,
+        sheetW: w || undefined,
+        sheetL: l || undefined,
+        pcs: qty,
+        qty,
+        baseRatePer1Ft: basePrice,
+        pricePerSheet: unitPrice,
+        unitPrice,
+        subtotal
+      };
+    }
+
+    function addBomDraftItem() {
+      ensureBomDraftTasks();
+      const calc = previewBomLine();
+      if (!calc || !calc.mat) return alert('Sila pilih material dahulu.');
+
+      const activeTaskId = document.getElementById('bom-active-task-select')?.value;
+      const targetTask = bomDraftTasks.find(t => t.id === activeTaskId) || bomDraftTasks[0];
+      const mat = calc.mat;
+      const cat = document.getElementById('bom-category')?.value || mat.trade || 'Electrical';
+
+      let newItem;
+      if (calc.isRoofing) {
+        const cleanBase = String(mat.name || '')
+          .replace(/\(\s*\d+(?:\.\d+)?\s*ft\s*[x×*]\s*\d+(?:\.\d+)?\s*ft\s*\)/gi, '')
+          .replace(/(\d+(?:\.\d+)?)\s*(?:ft|')?\s*[x×*]\s*(\d+(?:\.\d+)?)\s*(?:ft|')?/gi, '')
+          .replace(/\/\s*1?\s*ft\b/gi, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        newItem = {
+          taskId: targetTask.id,
+          taskTitle: targetTask.title,
+          materialId: mat.id,
+          name: `${cleanBase} ${calc.sheetW}ft x ${calc.sheetL}ft`,
+          trade: mat.trade || cat,
+          subcat: mat.subcat || cat,
+          supplier: mat.supplier || 'SH Bungamanis Enterprise',
+          unit: 'pcs',
+          sheetW: calc.sheetW,
+          sheetL: calc.sheetL,
+          pcs: calc.pcs,
+          qty: calc.qty,
+          baseRatePer1Ft: calc.baseRatePer1Ft,
+          pricePerSheet: calc.pricePerSheet,
+          unitPrice: calc.pricePerSheet,
+          price: calc.pricePerSheet,
+          subtotal: calc.subtotal
+        };
+      } else {
+        const w = calc.sheetW || 0;
+        const l = calc.sheetL || 0;
+        const hasDim = w > 0 && l > 0;
+        const effectiveQty = hasDim ? Number((w * l * calc.qty).toFixed(2)) : calc.qty;
+        const subtotal = Number((calc.unitPrice * calc.qty).toFixed(2));
+
+        newItem = {
+          taskId: targetTask.id,
+          taskTitle: targetTask.title,
+          materialId: mat.id,
+          name: hasDim ? `${mat.name} (${w}ft x ${l}ft)` : mat.name,
+          trade: mat.trade || cat,
+          subcat: mat.subcat || cat,
+          supplier: mat.supplier || 'SH Bungamanis Enterprise',
+          unit: hasDim ? 'sqft' : (mat.unit || 'pcs'),
+          price: calc.unitPrice,
+          unitPrice: calc.unitPrice,
+          qty: effectiveQty,
+          subtotal
+        };
+      }
+
+      targetTask.items.push(newItem);
+
+      const wEl = document.getElementById('bom-width-ft');
+      const lEl = document.getElementById('bom-length-ft');
+      const qtyEl = document.getElementById('bom-mat-qty');
+      if (wEl) wEl.value = '';
+      if (lEl) lEl.value = '';
+      if (qtyEl) qtyEl.value = '1';
+
+      renderBomDraft();
+      previewBomLine();
+    }
+
+    function removeBomDraftItem(taskIdx, itemIdx) {
+      if (!bomDraftTasks[taskIdx]) return;
+      bomDraftTasks[taskIdx].items.splice(itemIdx, 1);
+      renderBomDraft();
+    }
+
+    function flattenBomDraftTasks() {
+      const flat = [];
+      (bomDraftTasks || []).forEach(t => {
+        (t.items || []).forEach(it => {
+          flat.push({
+            ...it,
+            taskId: t.id,
+            taskTitle: t.title
+          });
+        });
+      });
+      return flat;
+    }
+
+    function renderBomDraft() {
+      ensureBomDraftTasks();
+      syncBomActiveTaskSelector();
+      const container = document.getElementById('bom-draft-body');
+      const totalEl = document.getElementById('bom-draft-total');
+      if (!container) return;
+
+      const flatItems = flattenBomDraftTasks();
+      const grandTotal = flatItems.reduce((s, x) => s + (Number(x.subtotal) || 0), 0);
+
+      container.innerHTML = bomDraftTasks.map((task, tIdx) => {
+        const taskTotal = (task.items || []).reduce((s, x) => s + (Number(x.subtotal) || 0), 0);
+        const rowsHtml = (task.items || []).length
+          ? task.items.map((it, iIdx) => `
+              <tr>
+                <td class="px-3 py-2 font-medium">${it.name}</td>
+                <td class="px-3 py-2 text-slate-500">${it.supplier}</td>
+                <td class="px-3 py-2 text-right mono">${fmtRM(it.unitPrice ?? it.price)}</td>
+                <td class="px-3 py-2 text-center mono">${it.qty} ${it.unit}</td>
+                <td class="px-3 py-2 text-right mono font-semibold">${fmtRM(it.subtotal)}</td>
+                <td class="px-3 py-2 text-center"><button type="button" onclick="removeBomDraftItem(${tIdx}, ${iIdx})" class="text-rose-600 font-bold">×</button></td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="6" class="px-3 py-3 text-center text-slate-400">Belum ada material untuk task ini.</td></tr>`;
+
+        return `
+          <div class="border border-slate-200 rounded-xl overflow-hidden bg-white">
+            <div class="px-3.5 py-2.5 bg-slate-50 border-b flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-800">
+                <span class="text-indigo-600 mr-1.5">TASK ${tIdx + 1}:</span>${task.title}
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-bold mono text-slate-700">${fmtRM(taskTotal)}</span>
+                ${bomDraftTasks.length > 1 ? `<button type="button" onclick="removeBomTask(${tIdx})" class="text-xs text-rose-600 hover:underline font-semibold">Buang Task</button>` : ''}
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-100/70 uppercase text-slate-600">
+                  <tr>
+                    <th class="px-3 py-2">Material</th>
+                    <th class="px-3 py-2">Supplier</th>
+                    <th class="px-3 py-2 text-right">Unit</th>
+                    <th class="px-3 py-2 text-center">Qty</th>
+                    <th class="px-3 py-2 text-right">Subtotal</th>
+                    <th class="px-3 py-2"></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y">${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (totalEl) totalEl.textContent = fmtRM(grandTotal);
+    }
+
+    async function finalizeProjectBom() {
+      const projNameRaw = (document.getElementById('bom-proj-name')?.value || '').trim();
+      const ownerNameRaw = (document.getElementById('bom-owner-name')?.value || '').trim();
+      const ownerPhoneRaw = (document.getElementById('bom-owner-phone')?.value || '').trim();
+      const ownerAddressRaw = (document.getElementById('bom-owner-address')?.value || '').trim();
+      const category = document.getElementById('bom-category')?.value || 'Electrical';
+
+      if (!projNameRaw || !ownerNameRaw) {
+        return alert('Sila isi Project Name dan Owner Name.');
+      }
+
+      const allItems = flattenBomDraftTasks();
+      if (!allItems.length) {
+        return alert('Sila tambah sekurang-kurangnya satu material BOM.');
+      }
+
+      const d = compactDate(todayISO());
+      const sameDayCount = state.projects.filter(p => p.date === d).length + 1;
+      const seq = String(sameDayCount).padStart(3, '0');
+      const pPart = sanitizeCodePart(projNameRaw);
+      const oPart = sanitizeCodePart(ownerNameRaw);
+      const code = `${pPart}-${oPart}-${d}-${seq}`;
+      const bomTotal = Number(allItems.reduce((s, x) => s + (Number(x.subtotal) || 0), 0).toFixed(2));
+
+      const projectRecord = {
+        code,
+        projectName: pPart,
+        projectTitle: projNameRaw,
+        ownerName: oPart,
+        ownerDetails: {
+          name: ownerNameRaw,
+          phone: ownerPhoneRaw,
+          address: ownerAddressRaw
+        },
+        phone: ownerPhoneRaw,
+        address: ownerAddressRaw,
+        category,
+        date: d,
+        seq,
+        status: 'Pending',
+        bomTasks: structuredClone(bomDraftTasks.filter(t => (t.items || []).length > 0 || bomDraftTasks.length === 1)),
+        bomItems: structuredClone(allItems),
+        bomTotal
+      };
+
+      state.projects.push(projectRecord);
+      bomDraftTasks = [];
+      bomDraftItems = [];
+      ensureBomDraftTasks();
+
+      document.getElementById('bom-proj-name').value = '';
+      document.getElementById('bom-owner-name').value = '';
+      if (document.getElementById('bom-owner-phone')) document.getElementById('bom-owner-phone').value = '';
+      if (document.getElementById('bom-owner-address')) document.getElementById('bom-owner-address').value = '';
+
+      renderBomDraft();
+      renderSavedFolders();
+      populateAllProjectSelectors();
+      await syncAllToSheet();
+      alert(`Folder projek berjaya dicipta: ${code} (BOM: ${fmtRM(bomTotal)})`);
+    }
+
+    function renderSavedFolders() {
+      const container = document.getElementById('saved-folders-list');
+      if (!container) return;
+      const list = state.projects || [];
+      container.innerHTML = list.length ? [...list].reverse().map(p => {
+        const phoneText = p.phone || p.ownerDetails?.phone || '';
+        const addrText = p.address || p.ownerDetails?.address || '';
+        const taskCount = Array.isArray(p.bomTasks) ? p.bomTasks.length : 0;
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="mono text-xs font-bold text-blue-700">${p.code}</div>
+                <div class="font-bold text-sm text-slate-800">${p.projectTitle || p.projectName} • <span class="font-normal text-slate-600">${p.ownerDetails?.name || p.ownerName}</span></div>
+                ${(phoneText || addrText) ? `<div class="text-[11px] text-slate-500 mt-0.5">${[phoneText, addrText].filter(Boolean).join(' • ')}</div>` : ''}
+              </div>
+              <span class="text-[11px] px-2 py-0.5 rounded bg-white border font-semibold">${p.category}</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-500">${taskCount ? taskCount + ' tasks • ' : ''}${(p.bomItems || []).length} items • Status: <strong>${p.status || 'Pending'}</strong></span>
+              <span class="mono font-bold text-slate-800">${fmtRM(p.bomTotal)}</span>
+            </div>
+            <div class="flex gap-2 pt-1">
+              <button onclick="quickJumpToDoc('sub-po', '${p.code}')" class="text-xs bg-amber-100 text-amber-800 px-2.5 py-1 rounded font-semibold hover:bg-amber-200">Sub PO</button>
+              <button onclick="quickJumpToDoc('quotation', '${p.code}')" class="text-xs bg-blue-100 text-blue-800 px-2.5 py-1 rounded font-semibold hover:bg-blue-200">Quotation</button>
+              <button onclick="quickJumpToDoc('invoice', '${p.code}')" class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded font-semibold hover:bg-emerald-200">Invoice</button>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="text-xs text-slate-400 text-center py-6">Belum ada folder projek disimpan.</div>`;
+    }
+
+    function quickJumpToDoc(viewName, folderCode) {
+      navigate(viewName);
+      const selMap = {
+        'sub-po': ['po-folder-select', loadFolderIntoSubPO],
+        'quotation': ['qt-folder-select', loadFolderIntoQuotation],
+        'invoice': ['inv-folder-select', loadFolderIntoInvoice]
+      };
+      const entry = selMap[viewName];
+      if (entry) {
+        const el = document.getElementById(entry[0]);
+        if (el) {
+          el.value = folderCode;
+          entry[1]();
+        }
+      }
+    }
+
+    function populateAllProjectSelectors() {
+      const ids = ['po-folder-select', 'qt-folder-select', 'inv-folder-select', 'pay-folder-select', 'adj-folder-select', 'exp-folder-select'];
+      const optionsHtml = (state.projects || []).map(p => `<option value="${p.code}">${p.code} (${p.projectTitle || p.projectName})</option>`).join('');
+      ids.forEach((id, idx) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = (idx === 5 ? `<option value="">-- General / Company --</option>` : '') + (optionsHtml || `<option value="">Tiada projek</option>`);
+        if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
+      });
+    }
+
+    // --- GOOGLE DOC TEMPLATE TRIGGER ---
+    async function triggerGoogleDocTemplate(docType, fields, rows, folderCode) {
+      const url = getWebAppUrl();
+      if (!url) {
+        alert('Sila set Apps Script Web App URL (/exec) dahulu melalui butang Google API.');
+        return null;
+      }
+      try {
+        updateSyncBadge(`Generating ${docType.toUpperCase()} Doc & PDF...`, 'text-blue-400');
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'generateDocFromTemplate',
+            docType,
+            fields,
+            rows,
+            folderCode
+          })
+        });
+        updateSyncBadge('Synced with Google Sheet', 'text-emerald-400');
+        return true;
+      } catch (err) {
+        updateSyncBadge('Doc Error (Check Web App)', 'text-rose-400');
+        alert('Gagal memanggil Web App: ' + err.message);
+        return null;
+      }
+    }
+
+   // --- SUB PO (AAW PO) ---
+    function normalizeRoofingItem(item = {}) {
+      const rawName = String(item.name || item.materialName || item.description || '').trim();
+      const isRoofing = Boolean(item.isRoofing) ||
+        /metal\s*deck|roofing|bumbung|decking|flashing|fascia/i.test(rawName);
+
+      const rawQty = Number(item.pcs ?? item.pieces ?? item.qty ?? 1) || 1;
+
+      if (!isRoofing) {
+        const unitPrice = Number(item.unitPrice ?? item.price ?? 0) || 0;
+        const subtotal = Number(item.subtotal ?? (unitPrice * rawQty)) || 0;
+        return {
+          ...item,
+          displayName: rawName,
+          qty: rawQty,
+          unitPrice,
+          subtotal
+        };
+      }
+
+      // Lebar tetap 2.5ft; panjang custom (lalai 5ft jika tiada nilai khusus)
+      const dimMatch = rawName.match(/(\d+(?:\.\d+)?)\s*(?:ft|')?\s*[x×*]\s*(\d+(?:\.\d+)?)\s*(?:ft|')?/i);
+      const sheetW = Number(item.sheetW ?? item.widthFt ?? (dimMatch ? parseFloat(dimMatch[1]) : 2.5)) || 2.5;
+      let sheetL = Number(item.sheetL ?? item.sheetLengthFt ?? item.lengthFt ?? (dimMatch ? parseFloat(dimMatch[2]) : 5)) || 5;
+
+      // Jika teks asal tertulis "2.5ft x 1ft" secara lalai pada metal deck tanpa sheetL khusus, betulkan ke 5ft
+      if (item.sheetL == null && item.sheetLengthFt == null && item.lengthFt == null && sheetW === 2.5 && sheetL === 1) {
+        sheetL = 5;
+      }
+
+      let pcsQty = rawQty;
+      const totalFtMatch = rawName.match(/\((\d+(?:\.\d+)?)\s*ft\s*[x×*]\s*(\d+(?:\.\d+)?)\s*ft\)/i);
+      if (item.pcs == null && item.pieces == null && totalFtMatch && pcsQty > 20 && sheetL > 0) {
+        const totalLengthFt = parseFloat(totalFtMatch[1]);
+        const calcPcs = Math.round(totalLengthFt / sheetL);
+        if (calcPcs > 0) pcsQty = calcPcs;
+      }
+
+      // Kadar asas (2.5ft x 1ft) -> harga sekeping mengikut panjang custom (sheetL)
+      const baseRatePer1Ft = Number(item.baseRatePer1Ft ?? item.basePrice ?? item.ratePerFt ?? item.unitPrice ?? item.price ?? 0) || 0;
+      const pricePerSheet = Number((item.pricePerSheet ?? (baseRatePer1Ft * sheetL)).toFixed(2)) || 0;
+      const lineTotal = Number((pricePerSheet * pcsQty).toFixed(2));
+
+      let cleanBaseName = rawName
+        .replace(/\(\s*\d+(?:\.\d+)?\s*ft\s*[x×*]\s*\d+(?:\.\d+)?\s*ft\s*\)/gi, '')
+        .replace(/(\d+(?:\.\d+)?)\s*(?:ft|')?\s*[x×*]\s*(\d+(?:\.\d+)?)\s*(?:ft|')?/gi, '')
+        .replace(/\bqty\s*:?\s*\d+\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!/metal\s*deck\s*g27\s*0\.40mm/i.test(cleanBaseName) && /metal\s*deck/i.test(cleanBaseName)) {
+        cleanBaseName = cleanBaseName.replace(/metal\s*deck/i, 'Metal Deck G27 0.40mm');
+      }
+
+      const dimLabel = `${sheetW}ft x ${sheetL}ft`;
+      const finalName = `${cleanBaseName} ${dimLabel}`.replace(/\s+/g, ' ').trim();
+
+      return {
+        ...item,
+        isRoofing: true,
+        sheetW,
+        sheetL,
+        dimLabel,
+        pcs: pcsQty,
+        qty: pcsQty,
+        unit: 'pcs',
+        baseRatePer1Ft,
+        pricePerSheet,
+        unitPrice: pricePerSheet,
+        subtotal: lineTotal,
+        displayName: finalName,
+        subPoText: `${finalName} QTY ${pcsQty}`
+      };
+    }
+
+    function getNormalizedBomItems(proj) {
+      const items = (proj && Array.isArray(proj.bomItems)) ? proj.bomItems : [];
+      return items.map(it => normalizeRoofingItem(it));
+    }
+
+    function getSortedTradeGroups(items = []) {
+      const grouped = new Map();
+
+      (items || []).forEach((it) => {
+        const rawTrade = String(it.trade || it.subcat || 'General').trim() || 'General';
+        const tradeKey = rawTrade.toLowerCase();
+        if (!grouped.has(tradeKey)) {
+          grouped.set(tradeKey, {
+            trade: rawTrade,
+            items: []
+          });
+        }
+        grouped.get(tradeKey).items.push(it);
+      });
+
+      // Susun trade mengikut abjad (A -> Z)
+      const sortedTrades = [...grouped.values()].sort((a, b) =>
+        a.trade.localeCompare(b.trade, undefined, { sensitivity: 'base' })
+      );
+
+      // Susun item di dalam setiap trade mengikut abjad (A -> Z)
+      return sortedTrades.map((group) => {
+        const sortedItems = [...group.items].sort((a, b) => {
+          const nameA = String(a.displayName || a.name || '').trim();
+          const nameB = String(b.displayName || b.name || '').trim();
+          return nameA.localeCompare(nameB, undefined, { sensitivity: 'base' });
+        });
+
+        const total = Number(
+          sortedItems.reduce((sum, x) => sum + (Number(x.subtotal) || 0), 0).toFixed(2)
+        );
+
+        return {
+          trade: group.trade,
+          items: sortedItems,
+          total
+        };
+      });
+    }
+
+    function loadFolderIntoSubPO() {
+      const code = document.getElementById('po-folder-select')?.value;
+      const proj = (state.projects || []).find(p => p.code === code);
+      const dateVal = document.getElementById('po-date')?.value || todayISO();
+      const seq = String((state.subPOs || []).filter(x => x.folderCode === code).length + 1).padStart(3, '0');
+      document.getElementById('po-number').value = `PO-${seq}-${compactDate(dateVal)}-${seq}`;
+      document.getElementById('po-proj-customer').value = proj ? (proj.projectTitle || proj.projectName || '') : '';
+
+      const tbody = document.getElementById('po-items-body');
+      const items = getNormalizedBomItems(proj);
+      const tradeGroups = getSortedTradeGroups(items);
+
+      if (!tradeGroups.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">Tiada item BOM dalam folder ini.</td></tr>`;
+        return;
+      }
+
+      let globalIdx = 0;
+      const htmlRows = [];
+
+      tradeGroups.forEach((group) => {
+        htmlRows.push(`
+          <tr class="bg-slate-100/90">
+            <td colspan="4" class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700">
+              Trade: ${group.trade} (${group.items.length} items)
+            </td>
+          </tr>
+        `);
+
+        group.items.forEach((norm) => {
+          const idx = globalIdx++;
+          htmlRows.push(`
+            <tr>
+              <td class="px-3 py-2"><input type="checkbox" class="po-item-chk" data-trade="${encodeURIComponent(group.trade)}" data-name="${encodeURIComponent(norm.displayName)}" data-idx="${idx}" checked /></td>
+              <td class="px-3 py-2 mono">${idx + 1}</td>
+              <td class="px-3 py-2 font-medium">${norm.displayName}</td>
+              <td class="px-3 py-2 text-center mono">${norm.qty}</td>
+            </tr>
+          `);
+        });
+      });
+
+      tbody.innerHTML = htmlRows.join('');
+    }
+
+    async function generateSubPOPdf() {
+      const code = document.getElementById('po-folder-select')?.value;
+      const proj = (state.projects || []).find(p => p.code === code);
+      if (!proj) return alert('Sila pilih Project Folder.');
+
+      const checkedBoxes = [...document.querySelectorAll('.po-item-chk:checked')];
+      if (!checkedBoxes.length) return alert('Sila pilih sekurang-kurangnya satu item.');
+
+      const allNormItems = getNormalizedBomItems(proj);
+      const tradeGroups = getSortedTradeGroups(allNormItems);
+
+      const selectedKeyCounts = new Map();
+      checkedBoxes.forEach((box) => {
+        const tName = decodeURIComponent(box.dataset.trade || 'General');
+        const iName = decodeURIComponent(box.dataset.name || '');
+        const key = `${tName}||${iName}`;
+        selectedKeyCounts.set(key, (selectedKeyCounts.get(key) || 0) + 1);
+      });
+
+      const groupedSelected = [];
+      tradeGroups.forEach((group) => {
+        const pickedInTrade = [];
+        group.items.forEach((norm) => {
+          const key = `${group.trade}||${norm.displayName}`;
+          const remaining = selectedKeyCounts.get(key) || 0;
+          if (remaining > 0) {
+            selectedKeyCounts.set(key, remaining - 1);
+            pickedInTrade.push({
+              ...norm,
+              trade: group.trade,
+              name: norm.displayName,
+              qty: norm.qty
+            });
+          }
+        });
+
+        if (pickedInTrade.length) {
+          groupedSelected.push({
+            trade: group.trade,
+            items: pickedInTrade,
+            total: Number(
+              pickedInTrade.reduce((s, x) => s + (Number(x.subtotal) || 0), 0).toFixed(2)
+            )
+          });
+        }
+      });
+
+      if (!groupedSelected.length) return alert('Sila pilih sekurang-kurangnya satu item.');
+
+      const basePoNumber = document.getElementById('po-number').value;
+      const dateVal = document.getElementById('po-date').value || todayISO();
+      const projTitle = proj.projectTitle || proj.projectName || '';
+      const isMultiTrade = groupedSelected.length > 1;
+
+      for (let tIdx = 0; tIdx < groupedSelected.length; tIdx++) {
+        const grp = groupedSelected[tIdx];
+        const docNo = isMultiTrade ? `${basePoNumber}-T${tIdx + 1}` : basePoNumber;
+
+        const rows = grp.items.map((it, idx) => ({
+          Bil: idx + 1,
+          Trade: grp.trade,
+          Material: it.name,
+          Qty: it.qty
+        }));
+
+        await triggerGoogleDocTemplate('po', {
+          NO_DOKUMEN: docNo,
+          Date: dateVal,
+          Project_Name: projTitle,
+          Trade: grp.trade
+        }, rows, code);
+
+        state.subPOs.push({
+          poNumber: docNo,
+          folderCode: code,
+          trade: grp.trade,
+          supplier: grp.items[0]?.supplier || 'Supplier',
+          deliveryDate: dateVal,
+          total: grp.total,
+          items: grp.items
+        });
+      }
+
+      renderSubPOHistory();
+      await syncAllToSheet();
+      alert(
+        isMultiTrade
+          ? `${groupedSelected.length} dokumen/PDF Sub-PO berjaya dihantar mengikut trade (${groupedSelected.map(g => g.trade).join(', ')}).`
+          : `PO ${basePoNumber} dihantar untuk dijana dalam folder ${code}.`
+      );
+    }
+
+    function renderSubPOHistory() {
+      const el = document.getElementById('sub-po-history');
+      if (!el) return;
+      const list = state.subPOs || [];
+      el.innerHTML = list.length ? [...list].reverse().map(po => `
+        <div class="p-3 rounded-lg border bg-slate-50 text-xs flex justify-between items-center">
+          <div>
+            <div class="mono font-bold text-amber-700">${po.poNumber}${po.trade ? ` • ${po.trade}` : ''}</div>
+            <div class="text-slate-600">${po.folderCode} • ${po.deliveryDate}</div>
+          </div>
+          <div class="mono font-bold">${fmtRM(po.total)}</div>
+        </div>
+      `).join('') : `<div class="text-xs text-slate-400">Tiada PO direkodkan.</div>`;
+    }
+
+   // --- QUOTATION (AAW QUO) ---
+    function getOwnerContactSafe(proj = {}) {
+      if (typeof getProjectOwnerContact === 'function') {
+        return getProjectOwnerContact(proj);
+      }
+      return {
+        ownerName: (proj.ownerDetails?.name || proj.ownerName || '').trim(),
+        phone: (proj.phone || proj.ownerDetails?.phone || proj.ownerPhone || '').trim(),
+        address: (proj.address || proj.ownerDetails?.address || proj.ownerAddress || '').trim()
+      };
+    }
+
+    function formatReadableProjectName(projName = '') {
+      return String(projName || '')
+        .trim()
+        .replace(/[-_]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .replace(/\bmetal deck g27 0 40mm\b/i, 'Metal Deck G27 0.40mm');
+    }
+
+    function buildQuotationWhatsAppMessage({ owner, refCode, projName, totalFormatted, task, pdfUrl }) {
+      const cleanOwner = String(owner || 'Tuan/Puan').trim();
+      const cleanRef = String(refCode || '-').trim();
+      const cleanProj = formatReadableProjectName(projName);
+      const cleanTotal = String(totalFormatted || 'RM 0.00').trim();
+      const cleanTask = String(task || '').trim();
+
+      const lines = [
+        `Assalamualaikum *${cleanOwner}*,`,
+        ``,
+        `Berikut ialah maklumat sebutharga anda:`,
+        `• *No. Rujukan:* ${cleanRef}`,
+        `• *Projek:* ${cleanProj}`,
+        `• *Jumlah:* *${cleanTotal}*`
+      ];
+
+      if (cleanTask) {
+        lines.push(``, `*Skop Kerja:*`, cleanTask);
+      }
+
+      if (pdfUrl) {
+        lines.push(``, `*Pautan PDF Quotation:*`, pdfUrl);
+      }
+
+      lines.push(``, `Mohon semak dan maklumkan jika ada sebarang pertanyaan. Terima kasih.`);
+
+      return lines.join('\n');
+    }
+
+    function loadFolderIntoQuotation() {
+      const code = document.getElementById('qt-folder-select')?.value || '';
+      const proj = (state.projects || []).find(p => String(p.code) === String(code));
+      const dateVal = document.getElementById('qt-date')?.value || todayISO();
+      const ver = (state.quotations || []).filter(q => q.folderCode === code).length + 1;
+      const seq = String(ver).padStart(3, '0');
+
+      const refEl = document.getElementById('qt-ref-code');
+      if (refEl) refEl.value = `QT-${ver}-${compactDate(dateVal)}-${seq}`;
+
+      if (proj) {
+        const contact = getOwnerContactSafe(proj);
+        const ownerDisplay = contact.ownerName || proj.ownerName || '';
+        const projDisplay = proj.projectTitle || proj.projectName || '';
+
+        const ownerEl = document.getElementById('qt-owner-name');
+        if (ownerEl) ownerEl.value = ownerDisplay;
+
+        const projEl = document.getElementById('qt-proj-name');
+        if (projEl) projEl.value = projDisplay;
+
+        const phoneEl = document.getElementById('qt-phone');
+        if (phoneEl && contact.phone) {
+          phoneEl.value = contact.phone;
+        }
+
+        const addrEl = document.getElementById('qt-address');
+        if (addrEl && contact.address) {
+          addrEl.value = contact.address;
+        }
+
+        const taskEl = document.getElementById('qt-task');
+        if (taskEl && !taskEl.value.trim()) {
+          const taskTitles = (proj.bomTasks || []).map(t => t.title).filter(Boolean);
+          taskEl.value = taskTitles.length
+            ? taskTitles.join('\n')
+            : `Supply, fabrication & installation works for ${projDisplay}`;
+        }
+      }
+      recalcQuotation();
+    }
+
+    function recalcQuotation() {
+      const code = document.getElementById('qt-folder-select')?.value || '';
+      const proj = (state.projects || []).find(p => String(p.code) === String(code));
+      const normItems = typeof getNormalizedBomItems === 'function' ? getNormalizedBomItems(proj) : (proj?.bomItems || []);
+      const computedBomSum = normItems.reduce((sum, it) => sum + (Number(it.subtotal) || 0), 0);
+      const baseBom = computedBomSum > 0 ? computedBomSum : (Number(proj?.bomTotal) || 0);
+
+      const rawUnit = (document.getElementById('qt-qty')?.value || '1').trim();
+      const unitQty = typeof parseUnitNumber === 'function' ? parseUnitNumber(rawUnit) : (parseFloat(rawUnit) || 1);
+
+      const pctMat = Number(document.getElementById('qt-pct-mat')?.value) || 0;
+      const pctMan = Number(document.getElementById('qt-pct-man')?.value) || 0;
+      const pctTools = Number(document.getElementById('qt-pct-tools')?.value) || 0;
+      const pctOthers = Number(document.getElementById('qt-pct-others')?.value) || 0;
+
+      const amtMat = baseBom * (pctMat / 100);
+      const amtMan = baseBom * (pctMan / 100);
+      const amtTools = baseBom * (pctTools / 100);
+      const amtOthers = baseBom * (pctOthers / 100);
+
+      const grandTotal = baseBom + amtMat + amtMan + amtTools + amtOthers;
+      const unitPrice = grandTotal / unitQty;
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setText('qt-base-bom', fmtRM(baseBom));
+      setText('qt-amt-mat', fmtRM(amtMat));
+      setText('qt-amt-man', fmtRM(amtMan));
+      setText('qt-amt-tools', fmtRM(amtTools));
+      setText('qt-amt-others', fmtRM(amtOthers));
+      setText('qt-unit-price', fmtRM(unitPrice));
+      setText('qt-grand-total', fmtRM(grandTotal));
+
+      return { baseBom, rawUnit: rawUnit || '1', unitQty, pctMat, pctMan, pctTools, pctOthers, grandTotal, unitPrice };
+    }
+
+    async function proceedQuotation(openWa = false) {
+      const code = document.getElementById('qt-folder-select')?.value || '';
+      const proj = (state.projects || []).find(p => String(p.code) === String(code));
+      if (!proj) return alert('Sila pilih Project Folder.');
+
+      const contact = getOwnerContactSafe(proj);
+      const calc = recalcQuotation();
+      const refCode = document.getElementById('qt-ref-code')?.value || '';
+      const dateVal = document.getElementById('qt-date')?.value || todayISO();
+      const owner = (document.getElementById('qt-owner-name')?.value || contact.ownerName || proj.ownerName || '').trim();
+      const projName = (document.getElementById('qt-proj-name')?.value || proj.projectTitle || proj.projectName || '').trim();
+      const task = (document.getElementById('qt-task')?.value || '').trim();
+      const rawPhone = (document.getElementById('qt-phone')?.value || contact.phone || '').trim();
+      const address = (document.getElementById('qt-address')?.value || contact.address || '').trim();
+
+      let waPhone = rawPhone.replace(/\D/g, '');
+      if (waPhone.startsWith('0')) {
+        waPhone = '60' + waPhone.slice(1);
+      }
+
+      if (!task) return alert('Sila isi Items.');
+
+      if (openWa && !waPhone) {
+        alert('No. telefon/WhatsApp kosong. Sila isi no. telefon dahulu.');
+      }
+
+      const unitPriceAmt = Number(calc.unitPrice) || 0;
+      const totalAmt = Number(calc.grandTotal) || 0;
+
+      const depoAmt = totalAmt * 0.50;
+      const doAmt = totalAmt * 0.30;
+      const fullPaymentAmt = totalAmt * 0.20;
+
+      // Buka tetingkap/tab awal supaya akses WhatsApp dapat dibuka dahulu tanpa sekatan pop-up blocker
+      const waWin = openWa ? window.open('', '_blank') : null;
+
+      const docResult = await triggerGoogleDocTemplate('quotation', {
+        NO_DOKUMEN: refCode,
+        Date: dateVal,
+        Owner: owner,
+        Phone: rawPhone,
+        Address: address,
+        Project_Name: projName,
+        No_Task: '1',
+        Task_Execution: task,
+        Unit: calc.rawUnit,
+        Price_Per_Unit: fmtRM(unitPriceAmt),
+        Nett_Price: fmtRM(totalAmt),
+        Total_Amount: fmtRM(totalAmt),
+        depo: fmtRM(depoAmt),
+        do: fmtRM(doAmt),
+        full_payment: fmtRM(fullPaymentAmt)
+      }, [], code);
+
+      const pdfUrl = String(
+        docResult?.pdfUrl ||
+        docResult?.pdfViewUrl ||
+        docResult?.url ||
+        docResult?.fileUrl ||
+        ''
+      ).trim();
+
+      state.quotations = state.quotations || [];
+      state.quotations.push({
+        id: 'QT-' + Date.now(),
+        folderCode: code,
+        version: state.quotations.filter(q => q.folderCode === code).length + 1,
+        isOriginal: true,
+        address,
+        phone: rawPhone,
+        task,
+        qty: calc.rawUnit,
+        unitPrice: Number(unitPriceAmt.toFixed(2)),
+        baseBom: calc.baseBom,
+        pctMat: calc.pctMat,
+        pctMan: calc.pctMan,
+        pctTools: calc.pctTools,
+        pctOthers: calc.pctOthers,
+        depo: Number(depoAmt.toFixed(2)),
+        doAmt: Number(doAmt.toFixed(2)),
+        fullPayment: Number(fullPaymentAmt.toFixed(2)),
+        grandTotal: Number(totalAmt.toFixed(2)),
+        pdfUrl,
+        createdAt: dateVal
+      });
+
+      renderQuotationHistory();
+      renderDashboard();
+      await syncAllToSheet();
+
+      if (openWa) {
+        const waMessage = buildQuotationWhatsAppMessage({
+          owner,
+          refCode,
+          projName,
+          totalFormatted: fmtRM(totalAmt),
+          task,
+          pdfUrl
+        });
+        const waUrl = waPhone
+          ? `https://wa.me/${waPhone}?text=${encodeURIComponent(waMessage)}`
+          : `https://web.whatsapp.com/`;
+
+        if (waWin) {
+          waWin.location.href = waUrl;
+          try {
+            waWin.focus();
+          } catch (_) {}
+        } else {
+          window.open(waUrl, '_blank');
+        }
+      }
+
+      alert(`Quotation ${refCode} dihantar untuk dijana dalam folder ${code}.`);
+    }
+
+    function renderQuotationHistory() {
+      const el = document.getElementById('quotation-history-list');
+      if (!el) return;
+      const list = state.quotations || [];
+      el.innerHTML = list.length ? [...list].reverse().map(q => `
+        <div class="p-3 rounded-lg border bg-slate-50 text-xs space-y-1">
+          <div class="flex justify-between font-bold">
+            <span class="mono text-blue-700">${q.folderCode} (v${q.version})</span>
+            <span class="mono text-emerald-700">${fmtRM(q.grandTotal)}</span>
+          </div>
+          <div class="text-slate-600 whitespace-pre-line">${q.task}</div>
+          <div class="text-slate-400">Qty: ${q.qty} • ${q.createdAt}</div>
+        </div>
+      `).join('') : `<div class="text-xs text-slate-400">Tiada quotation direkodkan.</div>`;
+    }
+
+    function getProjectOwnerContact(proj = {}) {
+      const ownerName = (
+        proj?.ownerDetails?.name ||
+        proj?.ownerName ||
+        ''
+      ).trim();
+
+      const phone = (
+        proj?.phone ||
+        proj?.ownerDetails?.phone ||
+        proj?.ownerPhone ||
+        ''
+      ).trim();
+
+      const address = (
+        proj?.address ||
+        proj?.ownerDetails?.address ||
+        proj?.ownerAddress ||
+        ''
+      ).trim();
+
+      return { ownerName, phone, address };
+    }
+
+    // --- INVOICE (AAW INV) ---
+    function loadFolderIntoInvoice() {
+      const code = document.getElementById('inv-folder-select')?.value;
+      const proj = (state.projects || []).find(p => p.code === code);
+      const dateVal = document.getElementById('inv-date')?.value || todayISO();
+      const seq = String((state.invoices || []).filter(i => i.folderCode === code).length + 1).padStart(3, '0');
+      document.getElementById('inv-number').value = `INV-${seq}-${compactDate(dateVal)}-${seq}`;
+      if (proj) {
+        const contact = getProjectOwnerContact(proj);
+        document.getElementById('inv-client').value = contact.ownerName || proj.ownerName || '';
+        document.getElementById('inv-proj-name').value = proj.projectTitle || proj.projectName || '';
+
+        const phoneEl = document.getElementById('inv-phone');
+        if (phoneEl && contact.phone) {
+          phoneEl.value = contact.phone;
+        }
+
+        const addrEl = document.getElementById('inv-address');
+        if (addrEl && contact.address) {
+          addrEl.value = contact.address;
+        }
+
+        const descEl = document.getElementById('inv-desc');
+        if (descEl && !descEl.value.trim()) {
+          const taskTitles = (proj.bomTasks || []).map(t => t.title).filter(Boolean);
+          descEl.value = taskTitles.length
+            ? taskTitles.join('\n')
+            : `Works for ${proj.projectTitle || proj.projectName}`;
+        }
+      }
+      recalcInvoiceAmount();
+    }
+
+    function recalcInvoiceAmount() {
+      const code = document.getElementById('inv-folder-select')?.value;
+      const quotes = (state.quotations || []).filter(q => q.folderCode === code);
+      const latestQuote = quotes.length ? quotes[quotes.length - 1] : null;
+      const proj = (state.projects || []).find(p => p.code === code);
+      const baseAmount = latestQuote ? (Number(latestQuote.grandTotal) || 0) : (Number(proj?.bomTotal) || 0);
+
+      const ms = document.getElementById('inv-milestone')?.value || '50%';
+      let factor = 0.5;
+      if (ms.startsWith('30%')) factor = 0.3;
+      else if (ms.startsWith('20%')) factor = 0.2;
+      else if (ms.startsWith('100%')) factor = 1;
+
+      const amt = Number((baseAmount * factor).toFixed(2));
+      const amtInput = document.getElementById('inv-amount');
+      if (amtInput) amtInput.value = amt.toFixed(2);
+    }
+
+    async function generateInvoicePdf() {
+      const code = document.getElementById('inv-folder-select')?.value;
+      const proj = (state.projects || []).find(p => p.code === code);
+      if (!proj) return alert('Sila pilih Project Folder.');
+
+      const invNumber = document.getElementById('inv-number').value;
+      const dateVal = document.getElementById('inv-date').value || todayISO();
+      const client = (document.getElementById('inv-client').value || proj.ownerName || '').trim();
+      const projName = (document.getElementById('inv-proj-name').value || proj.projectName || '').trim();
+      const milestone = document.getElementById('inv-milestone').value;
+      const desc = (document.getElementById('inv-desc').value || projName).trim();
+      const rawUnit = (document.getElementById('inv-qty').value || '1').trim();
+      const unitQty = parseUnitNumber(rawUnit);
+      const amount = Number(document.getElementById('inv-amount').value) || 0;
+      const unitPrice = amount / unitQty;
+
+      await triggerGoogleDocTemplate('invoice', {
+        NO_DOKUMEN: invNumber,
+        Date: dateVal,
+        Owner: client,
+        Project_Name: projName,
+        No_Task: '1',
+        Task_Execution: `${desc} (${milestone})`,
+        Unit: rawUnit,
+        Price_Per_Unit: unitPrice.toFixed(2),
+        Nett_Price: amount.toFixed(2),
+        Total_Amount: fmtRM(amount)
+      }, [], code);
+
+      state.invoices.push({
+        invNumber,
+        folderCode: code,
+        client,
+        milestone,
+        amount,
+        dueDate: dateVal,
+        desc
+      });
+      renderInvoiceHistory();
+      await syncAllToSheet();
+      alert(`Invoice ${invNumber} dihantar untuk dijana dalam folder ${code}.`);
+    }
+
+    function renderInvoiceHistory() {
+      const el = document.getElementById('invoice-history-list');
+      if (!el) return;
+      const list = state.invoices || [];
+      el.innerHTML = list.length ? [...list].reverse().map(inv => `
+        <div class="p-3 rounded-lg border bg-slate-50 text-xs flex justify-between items-center">
+          <div>
+            <div class="mono font-bold text-emerald-700">${inv.invNumber}</div>
+            <div class="text-slate-600">${inv.folderCode} • ${inv.milestone}</div>
+          </div>
+          <div class="mono font-bold">${fmtRM(inv.amount)}</div>
+        </div>
+      `).join('') : `<div class="text-xs text-slate-400">Tiada invoice direkodkan.</div>`;
+    }
+
+    // --- PAYMENTS ---
+    async function recordPayment(e) {
+      e.preventDefault();
+      const rec = {
+        id: 'PAY-' + Date.now(),
+        folderCode: document.getElementById('pay-folder-select').value,
+        type: document.getElementById('pay-type').value,
+        amount: Number(document.getElementById('pay-amount').value) || 0,
+        date: document.getElementById('pay-date').value || todayISO(),
+        fileName: (document.getElementById('pay-file').value || '').trim()
+      };
+      state.payments.push(rec);
+      e.target.reset();
+      document.getElementById('pay-date').value = todayISO();
+      renderPayments();
+      renderDashboard();
+      await syncAllToSheet();
+    }
+
+    function renderPayments() {
+      const el = document.getElementById('payment-history-list');
+      if (!el) return;
+      const list = state.payments || [];
+      el.innerHTML = list.length ? [...list].reverse().map(p => `
+        <div class="p-3 rounded-lg border bg-slate-50 text-xs flex justify-between items-center">
+          <div>
+            <div class="font-bold text-slate-800">${p.folderCode} • ${p.type}</div>
+            <div class="text-slate-500">${p.date} ${p.fileName ? '• ' + p.fileName : ''}</div>
+          </div>
+          <div class="mono font-bold text-emerald-700">${fmtRM(p.amount)}</div>
+        </div>
+      `).join('') : `<div class="text-xs text-slate-400">Tiada bayaran direkodkan.</div>`;
+    }
+
+    // --- ADJUSTMENT ---
+    function loadFolderIntoAdjustment() {
+      const code = document.getElementById('adj-folder-select')?.value;
+      const proj = (state.projects || []).find(p => p.code === code);
+      if (!proj) return;
+      document.getElementById('adj-status').value = proj.status || 'Pending';
+      document.getElementById('adj-bom-total').value = Number(proj.bomTotal || 0).toFixed(2);
+    }
+
+    async function saveProjectAdjustment() {
+      const code = document.getElementById('adj-folder-select')?.value;
+      const proj = (state.projects || []).find(p => p.code === code);
+      if (!proj) return alert('Sila pilih projek.');
+      proj.status = document.getElementById('adj-status').value;
+      proj.bomTotal = Number(document.getElementById('adj-bom-total').value) || 0;
+      renderSavedFolders();
+      renderDashboard();
+      await syncAllToSheet();
+      alert(`Projek ${code} dikemas kini.`);
+    }
+
+    // --- EXPENSES ---
+    async function addExpense(e) {
+      e.preventDefault();
+      const exp = {
+        id: 'EXP-' + Date.now(),
+        type: document.getElementById('exp-type').value,
+        folderCode: document.getElementById('exp-folder-select').value || '',
+        desc: document.getElementById('exp-desc').value.trim(),
+        amount: Number(document.getElementById('exp-amount').value) || 0,
+        date: document.getElementById('exp-date').value || todayISO(),
+        fileName: (document.getElementById('exp-file').value || '').trim()
+      };
+      state.expenses.push(exp);
+      e.target.reset();
+      document.getElementById('exp-date').value = todayISO();
+      renderExpenses();
+      renderDashboard();
+      await syncAllToSheet();
+    }
+
+    function renderExpenses() {
+      const tbody = document.getElementById('expense-table-body');
+      if (!tbody) return;
+      const list = state.expenses || [];
+      tbody.innerHTML = list.length ? [...list].reverse().map(ex => `
+        <tr class="hover:bg-slate-50 text-xs">
+          <td class="px-4 py-3 mono">${ex.date}</td>
+          <td class="px-4 py-3 font-medium">${ex.type}</td>
+          <td class="px-4 py-3 mono text-blue-700">${ex.folderCode || '-'}</td>
+          <td class="px-4 py-3">${ex.desc}</td>
+          <td class="px-4 py-3 text-right mono font-bold text-rose-600">${fmtRM(ex.amount)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Tiada perbelanjaan direkodkan.</td></tr>`;
+    }
+
+    function refreshAllViews() {
+      populateAllProjectSelectors();
+      renderDashboard();
+      renderMaterials();
+      populateBomMaterialSelector();
+      renderBomDraft();
+      renderSavedFolders();
+      loadFolderIntoSubPO();
+      renderSubPOHistory();
+      loadFolderIntoQuotation();
+      renderQuotationHistory();
+      loadFolderIntoInvoice();
+      renderInvoiceHistory();
+      renderPayments();
+      loadFolderIntoAdjustment();
+      renderExpenses();
+    }
+
+    // Init
+    ['po-date', 'qt-date', 'inv-date', 'pay-date', 'exp-date'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el.value) el.value = todayISO();
+    });
+
+    if (getWebAppUrl()) {
+      updateSyncBadge('Connected (Ready)', 'text-emerald-400');
+      pullFromSheet();
+    } else {
+      refreshAllViews();
+    }
+
+    setInterval(() => {
+      const clk = document.getElementById('live-clock');
+      if (clk) clk.textContent = new Date().toLocaleString('en-MY');
+    }, 1000);
+	
+	
+  </script>
+</body>
+</html>
