@@ -18,12 +18,54 @@
     .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 0.75rem; box-shadow: 0 1px 3px rgba(15,23,42,0.04); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+
+    @media (max-width: 767px) {
+      body {
+        display: block !important;
+        height: auto !important;
+        min-height: 100vh;
+        overflow-y: auto !important;
+        overflow-x: hidden;
+      }
+      aside.mobile-drawer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 50;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease-in-out;
+      }
+      aside.mobile-drawer.open {
+        transform: translateX(0);
+      }
+    }
   </style>
 </head>
 <body class="flex h-screen overflow-hidden">
 
+  <!-- MOBILE TOP BAR -->
+  <div class="md:hidden sticky top-0 z-30 flex items-center justify-between bg-slate-900 text-white px-4 py-3 border-b border-slate-800">
+    <span class="font-bold text-sm tracking-wide">AAW ENG. SOLUTION</span>
+    <button
+      type="button"
+      onclick="toggleMobileNav()"
+      class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-sm"
+      aria-label="Open navigation"
+    >
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </div>
+
+  <!-- MOBILE BACKDROP -->
+  <div
+    id="mobile-nav-backdrop"
+    onclick="toggleMobileNav(false)"
+    class="fixed inset-0 bg-slate-950/50 z-40 hidden md:hidden"
+  ></div>
+
   <!-- LEFT SIDEBAR -->
-  <aside class="w-72 bg-slate-900 text-slate-300 flex flex-col shrink-0 select-none border-r border-slate-800">
+  <aside id="sidebar" class="mobile-drawer w-72 bg-slate-900 text-slate-300 flex flex-col shrink-0 select-none border-r border-slate-800 md:static md:translate-x-0">
     <div class="px-5 py-5 border-b border-slate-800 flex items-center gap-3">
       <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-extrabold text-lg shadow-lg shadow-blue-600/30">A</div>
       <div>
@@ -2778,6 +2820,17 @@
       const clk = document.getElementById('live-clock');
       if (clk) clk.textContent = new Date().toLocaleString('en-MY');
     }, 1000);
+	
+	function toggleMobileNav(forceOpen) {
+  const sidebar = document.getElementById('sidebar');
+  const backdrop = document.getElementById('mobile-nav-backdrop');
+  if (!sidebar) return;
+  const shouldOpen = typeof forceOpen === 'boolean'
+    ? forceOpen
+    : !sidebar.classList.contains('open');
+  sidebar.classList.toggle('open', shouldOpen);
+  if (backdrop) backdrop.classList.toggle('hidden', !shouldOpen);
+}
 	
 	
   </script>
